@@ -1,0 +1,501 @@
+* {
+  box-sizing: border-box;
+}
+#root > div {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font: 16px/1.45 var(--font-sans);
+}
+.dark {
+  color-scheme: dark;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+main,
+header > .row {
+  width: min(1080px, 92%);
+  margin: auto;
+}
+header > .row {
+  height: 76px;
+}
+.row,
+h2,
+.food,
+.choices button,
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row {
+  justify-content: space-between;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font: 400 26px/1.18 var(--font-display);
+  letter-spacing: -0.03em;
+}
+h1 {
+  font-size: 50px;
+}
+header h2 {
+  font-size: 27px;
+}
+button,
+input,
+select,
+a {
+  color: inherit;
+  background: transparent;
+  border: none;
+  font: 700 15px var(--font-sans);
+  border-radius: 13px;
+  padding: 10px 14px;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover,
+a:hover,
+.finish {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+small {
+  display: block;
+  font: 400 14px/1.5 var(--font-sans);
+  color: var(--muted-foreground);
+}
+main {
+  padding: 34px 0 100px;
+}
+.title {
+  margin-bottom: 24px;
+}
+.title small,
+.energy small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  margin-bottom: 5px;
+}
+.picker,
+a {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  gap: 0;
+}
+.picker input {
+  padding: 0 2px;
+  width: 146px;
+}
+.picker button,
+header button,
+.meal .row button,
+dialog > .row button {
+  font: 24px var(--font-sans);
+  min-width: 44px;
+  padding: 0;
+}
+.hero {
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at right top, #256353, transparent 65%), var(--hero);
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 36px 4%;
+  gap: 5%;
+}
+.energy {
+  flex: 1;
+}
+.hero small {
+  color: #d3e6da;
+}
+.energy strong {
+  display: block;
+  font: 400 62px/1.1 var(--font-display);
+  letter-spacing: -0.04em;
+  margin-bottom: 9px;
+}
+.energy em {
+  font: 400 24px var(--font-sans);
+  letter-spacing: 0;
+}
+.energy span {
+  color: var(--lime);
+  font-size: 14px;
+}
+.macros {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 62%;
+  gap: 12px;
+}
+.macros > div {
+  padding: 14px 0 14px 18px;
+  border-left: 1px solid #ffffff35;
+}
+.macros b {
+  font-size: 22px;
+  display: block;
+  margin-top: 8px;
+}
+.macros small:first-child:before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #c9ef8d;
+  border-radius: 100%;
+  margin-right: 6px;
+}
+.macros div:nth-child(2) small:before {
+  background: #ffc082;
+}
+.macros div:nth-child(3) small:before {
+  background: #c8c2ff;
+}
+.macros div:nth-child(4) small:before {
+  background: #ffa7bd;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(306px, 1fr);
+  gap: 22px;
+}
+.card {
+  background: var(--card);
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  padding: 24px;
+  margin-top: 22px;
+}
+.primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 12px 20px;
+}
+.primary:hover,
+.finish:hover {
+  filter: brightness(0.9);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.choices button {
+  background: var(--muted);
+  text-align: left;
+  padding: 14px 10px;
+  gap: 9px;
+}
+.choices button:hover {
+  background: var(--secondary);
+}
+.plate,
+.dish {
+  display: block;
+  flex: none;
+  width: 50px;
+  height: 50px;
+}
+.custom {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  background: var(--secondary);
+  border-radius: 100%;
+}
+span,
+b,
+strong {
+  overflow-wrap: anywhere;
+}
+.meal,
+.food {
+  border-top: 1px solid var(--border);
+  padding: 9px 0;
+}
+.meal:first-of-type {
+  margin-top: 14px;
+}
+.card > .row + .meal {
+  margin-top: 16px;
+}
+.meal .row button {
+  background: var(--muted);
+  color: var(--primary);
+}
+.finish,
+.food {
+  width: 100%;
+}
+.food {
+  text-align: left;
+  font-size: 16px;
+  padding: 12px 4px;
+}
+.food b {
+  margin-left: auto;
+  flex: none;
+}
+.finish {
+  margin-top: 10px;
+}
+.week {
+  display: flex;
+  margin: 22px 0;
+}
+.week button {
+  flex: 1;
+  font-size: 13px;
+  padding: 5px 0;
+}
+.week span {
+  display: flex;
+  align-items: end;
+  width: 14px;
+  height: 90px;
+  background: var(--muted);
+  border-radius: 9px;
+  margin: 0 auto 9px;
+  overflow: hidden;
+}
+.week i {
+  width: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--primary) 0 2px,
+    var(--secondary) 2px 4px
+  );
+}
+.week .full {
+  background: var(--primary);
+}
+.week [aria-current] {
+  background: var(--accent);
+}
+.help {
+  background: var(--secondary);
+  border: 0;
+}
+.help h2 {
+  font-size: 22px;
+}
+p {
+  margin-top: 12px;
+  font-size: 15px;
+}
+dialog {
+  background: var(--card);
+  color: inherit;
+  border: none;
+  width: min(455px, 94%);
+  padding: 24px;
+  border-radius: 24px;
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #09292188;
+  backdrop-filter: blur(4px);
+}
+dialog > .row {
+  margin-bottom: 18px;
+}
+dialog input,
+select {
+  border: 1px solid var(--input);
+  width: 100%;
+  margin-top: 6px;
+  background: var(--card);
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  min-width: 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+form {
+  display: grid;
+  gap: 15px;
+}
+form section {
+  background: var(--secondary);
+  border-radius: 14px;
+  padding: 15px;
+}
+.link {
+  color: var(--primary);
+  margin: 10px 0;
+}
+.danger,
+[role="alert"] {
+  color: var(--destructive);
+}
+.toast {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--hero);
+  color: white;
+  border-radius: 16px;
+  padding: 5px 15px;
+  white-space: nowrap;
+  font-size: 14px;
+  box-shadow: 0 5px 20px #0002;
+}
+.toast button {
+  color: var(--lime);
+  padding: 6px;
+}
+.toast button:hover {
+  color: var(--foreground);
+}
+@media (max-width: 960px) {
+  .choices button {
+    flex-direction: column;
+    text-align: center;
+  }
+  .macros {
+    width: 67%;
+  }
+  .macros > div {
+    padding-left: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .grid {
+    display: block;
+  }
+  .hero {
+    display: block;
+    padding: 22px;
+  }
+  .macros {
+    width: 100%;
+    margin-top: 20px;
+    gap: 6px;
+  }
+  .macros > div {
+    border: none;
+    border-top: 1px solid #ffffff45;
+    padding: 12px 0 0;
+  }
+  .macros b {
+    font-size: 16px;
+  }
+  .energy strong {
+    font-size: 48px;
+  }
+  .card {
+    padding: 18px;
+    margin-top: 15px;
+  }
+  .choices {
+    gap: 6px;
+  }
+  .choices button {
+    font-size: 14px;
+    padding: 10px 4px;
+  }
+  .choices small,
+  .macros small {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 35px;
+  }
+  h2,
+  header h2 {
+    font-size: 22px;
+  }
+  .row {
+    gap: 5px;
+  }
+  main {
+    padding-top: 20px;
+  }
+  .title {
+    margin-bottom: 16px;
+  }
+  .primary {
+    padding: 10px 13px;
+  }
+  .title small {
+    display: none;
+  }
+  .picker input {
+    width: 120px;
+    font-size: 13px;
+  }
+  .picker button {
+    min-width: 36px;
+  }
+  .food {
+    font-size: 14px;
+  }
+  .food small {
+    font-size: 12px;
+  }
+  .meal .plate,
+  .meal .dish {
+    height: 36px;
+    width: 36px;
+  }
+}
+@media (max-width: 550px) {
+  .title {
+    flex-wrap: wrap;
+  }
+  .title h1 {
+    font-size: 28px;
+  }
+  .hero {
+    padding: 18px;
+  }
+  .macros small:first-child:before {
+    width: 6px;
+    height: 6px;
+    margin-right: 4px;
+  }
+  header > .row {
+    height: 66px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .toast {
+    gap: 4px;
+  }
+}

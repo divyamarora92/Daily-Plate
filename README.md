@@ -1,8 +1,12 @@
 # Daily Plate
 
-Meal and portion tracking for everyday food, including Indian household measures. This baseline captures the project through Phase 06, before the React implementation.
+Meal and portion tracking for everyday food, including Indian household measures. The pre-React baseline is preserved in commit 87bf2ea.
 
-## Run locally
+## Phase 07 · React dashboard
+
+See [setup, testing and data behaviour](apps/web/README.md). Run `cd apps/web && npm ci && npm run dev` using Node 24. The dashboard starts empty, saves in this browser and supports JSON export.
+
+## Run the original journal and design prototypes
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` from this directory. Open the [journal](http://127.0.0.1:8000/apps/journal/dist/), [product strategy](http://127.0.0.1:8000/apps/journal/dist/strategy.html) or [dashboard concepts](http://127.0.0.1:8000/prototype/). The journal uses browser storage. The prototype uses illustrative data that resets on refresh.
 
@@ -22,7 +26,3 @@ Open interactive HTML locally. The hosted review link in the worksheet requires 
 Run `cd database && npm ci && node test.mjs` from the project root. The test uses an isolated PGlite instance. See the database README for limitations.
 
 From the project root run `cd prototype && python3 build.py` to embed the design assets, styles and JavaScript in index.html. Compare the result with Git before committing.
-
-## Proposed next milestone
-
-Combine the Overview dashboard with Kitchen shortcuts and Journal portion editing. Validate the combined layout on mobile, keyboard navigation, missing nutrient data, failed saves and duplicate submissions. Keep the original journal available until migration is tested.
