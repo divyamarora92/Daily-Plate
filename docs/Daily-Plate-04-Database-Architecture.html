@@ -1,0 +1,435 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Plate · Database architecture</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:28px 4% 80px;background:#f5f8f5;color:#173c33;font:16px/1.55 system-ui}h1,h2{font:normal 34px/1.15 Georgia;margin:34px 0 16px}h1{font-size:clamp(30px,5vw,53px);margin-top:6px}h3{font-size:18px;margin:17px 0 6px}header,small{font-size:13px;font-weight:600}header{letter-spacing:1px}article,section,details{padding:20px 24px;background:white;border:1px solid #d9e6de;border-radius:16px;margin:12px 0}.hero{background:#134537;color:white;padding:30px}.hero b{color:#dbf5a3}a{color:#145947}nav{display:flex;flex-wrap:wrap;gap:15px;margin:15px 0}summary{cursor:pointer;font-weight:650}summary small{color:#476e60;margin-left:14px}svg{display:block;max-width:100%;height:auto;margin:auto}td,th{vertical-align:top;padding:10px;border-bottom:1px solid #dae5de;text-align:left;overflow-wrap:anywhere}th{background:#dfeee1}table{width:100%;border-collapse:collapse;font-size:14px}tr:nth-child(even){background:#f6f9f6}.overflow{overflow:auto}.overflow table{min-width:520px}#mapping table{min-width:760px;table-layout:fixed}button,input{font:inherit;padding:9px;background:white;border:1px solid #aecebc;color:inherit;border-radius:9px;max-width:100%;margin:3px}button{cursor:pointer}pre,code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:#edf3ef;padding:12px;border-radius:8px}code{margin-top:5px}li{margin:9px 0}details:target{outline:2px solid #c7a451}.top{position:fixed;right:12px;bottom:10px;background:#164838;color:white;padding:9px;border-radius:12px}p{margin:10px 0}section h3{margin-top:0}details.obj summary{overflow-wrap:anywhere}
+@media print{nav,input,button,.top{display:none}body{padding:0;font-size:10pt}td,th,pre,code{font-size:9pt;padding:4px}.hero,.hero b{background:white;color:black}section,tr{break-inside:avoid}.overflow{overflow:visible}#mapping table,.overflow table{min-width:0}h2,h3,summary{break-after:avoid}}
+</style>
+<header id="home">DAILY PLATE &nbsp; / &nbsp; PRODUCT DOCUMENTATION &nbsp; / &nbsp; 04 OF 05 &nbsp; · &nbsp; DRAFT 0.1</header>
+<article class="hero"><h1>Database architecture</h1><p>21 December 2026 · Private beta reference design</p><p><b>16 tables &nbsp; · &nbsp; 3 views &nbsp; · &nbsp; 20 foreign keys &nbsp; · &nbsp; 36 passing checks</b></p><p>The main decision is what to freeze at the time of eating. A recipe can evolve. Yesterday’s bowl must still mean what it meant yesterday.</p></article>
+<nav><a href="#scope">Boundary</a><a href="#erd">Relationships</a><a href="#dict">Dictionary</a><a href="#write">Writes</a><a href="#sync">Offline</a><a href="#access">Access</a><a href="#data">Migration</a><a href="#scale">Performance</a><a href="#trace">Journeys</a><a href="#qa">Checks</a></nav>
+<h2 id="scope">What the reference implements</h2>
+<article><p><b>Executable now.</b> PostgreSQL migration scripts, data constraints, owner-filtered reads, catalogue publication checks, recipe sealing, atomic meal replacement, day completion, soft deletion, explicit restore, operation receipts and weekly aggregates. The companion ZIP contains SQL and a repeatable isolated test harness.</p>
+<p><b>Design only.</b> Guest storage, browser sync, account provisioning, automatic conflict handling, import execution, privacy workflows, and complete command APIs for labels, recipes, goals and weights. The database includes tables for these records. New client writes to those tables are deliberately denied until controlled commands exist.</p>
+<p><b>Deferred.</b> Consent-based AI, count-only serving modes, households and billing need additional entities. No public deployment, account transfer, paid service or production load test is implied.</p></article>
+<h2 id="erd">Entity relationships</h2><p>Follow a line from the referenced parent to the child. A fork indicates potentially many children. An identity has at most one profile. Click a table to inspect keys and nullability. Both diagrams use the same underlying constraints.</p>
+<section><h3>Identity, dates and transfer</h3><svg width="662pt" height="275pt"
+ viewBox="0.00 0.00 662.16 275.16" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 265.08)">
+<title>D</title>
+<!-- auth.users -->
+<g id="node1" class="node">
+<title>auth.users</title>
+<g id="a_node1"><a xlink:href="#access" xlink:title="auth.users">
+<path fill="#e2f2e4" stroke="#98baa9" d="M345,-255C345,-255 283,-255 283,-255 277,-255 271,-249 271,-243 271,-243 271,-231 271,-231 271,-225 277,-219 283,-219 283,-219 345,-219 345,-219 351,-219 357,-225 357,-231 357,-231 357,-243 357,-243 357,-249 351,-255 345,-255"/>
+<text text-anchor="middle" x="314" y="-233.9" font-family="Helvetica,sans-Serif" font-size="12.00">auth.users</text>
+</a>
+</g>
+</g>
+<!-- profiles -->
+<g id="node2" class="node">
+<title>profiles</title>
+<g id="a_node2"><a xlink:href="#profiles" xlink:title="profiles">
+<path fill="#e2f2e4" stroke="#98baa9" d="M335,-182C335,-182 293,-182 293,-182 287,-182 281,-176 281,-170 281,-170 281,-158 281,-158 281,-152 287,-146 293,-146 293,-146 335,-146 335,-146 341,-146 347,-152 347,-158 347,-158 347,-170 347,-170 347,-176 341,-182 335,-182"/>
+<text text-anchor="middle" x="314" y="-160.9" font-family="Helvetica,sans-Serif" font-size="12.00">profiles</text>
+</a>
+</g>
+</g>
+<!-- auth.users&#45;&gt;profiles -->
+<g id="edge8" class="edge">
+<title>auth.users&#45;&gt;profiles</title>
+<path fill="none" stroke="#5e8074" d="M314,-218.81C314,-210.79 314,-201.05 314,-192.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="317.5,-192.03 314,-182.03 310.5,-192.03 317.5,-192.03"/>
+</g>
+<!-- goals -->
+<g id="node3" class="node">
+<title>goals</title>
+<g id="a_node3"><a xlink:href="#goals" xlink:title="goals">
+<path fill="#e2f2e4" stroke="#98baa9" d="M42,-109C42,-109 12,-109 12,-109 6,-109 0,-103 0,-97 0,-97 0,-85 0,-85 0,-79 6,-73 12,-73 12,-73 42,-73 42,-73 48,-73 54,-79 54,-85 54,-85 54,-97 54,-97 54,-103 48,-109 42,-109"/>
+<text text-anchor="middle" x="27" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">goals</text>
+</a>
+</g>
+</g>
+<!-- profiles&#45;&gt;goals -->
+<g id="edge1" class="edge">
+<title>profiles&#45;&gt;goals</title>
+<path fill="none" stroke="#5e8074" d="M280.79,-158.05C232.51,-150.35 140.44,-133.76 65,-109 64.55,-108.85 64.11,-108.7 63.66,-108.55"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="63.48,-108.49 55.72,-100.74 58.81,-106.72 54.13,-104.95 54.13,-104.95 54.13,-104.95 58.81,-106.72 52.54,-109.16 63.48,-108.49 63.48,-108.49"/>
+</g>
+<!-- weights -->
+<g id="node4" class="node">
+<title>weights</title>
+<g id="a_node4"><a xlink:href="#weights" xlink:title="weights">
+<path fill="#e2f2e4" stroke="#98baa9" d="M132,-109C132,-109 88,-109 88,-109 82,-109 76,-103 76,-97 76,-97 76,-85 76,-85 76,-79 82,-73 88,-73 88,-73 132,-73 132,-73 138,-73 144,-79 144,-85 144,-85 144,-97 144,-97 144,-103 138,-109 132,-109"/>
+<text text-anchor="middle" x="110" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">weights</text>
+</a>
+</g>
+</g>
+<!-- profiles&#45;&gt;weights -->
+<g id="edge10" class="edge">
+<title>profiles&#45;&gt;weights</title>
+<path fill="none" stroke="#5e8074" d="M281,-152.15C248.76,-141.47 198.36,-124.55 155,-109 154.68,-108.88 154.35,-108.77 154.02,-108.65"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="153.74,-108.55 145.9,-100.89 149.05,-106.83 144.35,-105.11 144.35,-105.11 144.35,-105.11 149.05,-106.83 142.81,-109.34 153.74,-108.55 153.74,-108.55"/>
+</g>
+<!-- journal_days -->
+<g id="node5" class="node">
+<title>journal_days</title>
+<g id="a_node5"><a xlink:href="#journal_days" xlink:title="journal_days">
+<path fill="#e2f2e4" stroke="#98baa9" d="M251.5,-109C251.5,-109 178.5,-109 178.5,-109 172.5,-109 166.5,-103 166.5,-97 166.5,-97 166.5,-85 166.5,-85 166.5,-79 172.5,-73 178.5,-73 178.5,-73 251.5,-73 251.5,-73 257.5,-73 263.5,-79 263.5,-85 263.5,-85 263.5,-97 263.5,-97 263.5,-103 257.5,-109 251.5,-109"/>
+<text text-anchor="middle" x="215" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">journal_days</text>
+</a>
+</g>
+</g>
+<!-- profiles&#45;&gt;journal_days -->
+<g id="edge4" class="edge">
+<title>profiles&#45;&gt;journal_days</title>
+<path fill="none" stroke="#5e8074" d="M290.29,-145.99C277.4,-136.75 261.28,-125.19 247.27,-115.14"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="246.99,-114.94 241.49,-105.46 242.93,-112.03 238.86,-109.11 238.86,-109.11 238.86,-109.11 242.93,-112.03 236.24,-112.77 246.99,-114.94 246.99,-114.94"/>
+</g>
+<!-- labels -->
+<g id="node7" class="node">
+<title>labels</title>
+<g id="a_node7"><a xlink:href="#labels" xlink:title="labels">
+<path fill="#e2f2e4" stroke="#98baa9" d="M330.5,-109C330.5,-109 297.5,-109 297.5,-109 291.5,-109 285.5,-103 285.5,-97 285.5,-97 285.5,-85 285.5,-85 285.5,-79 291.5,-73 297.5,-73 297.5,-73 330.5,-73 330.5,-73 336.5,-73 342.5,-79 342.5,-85 342.5,-85 342.5,-97 342.5,-97 342.5,-103 336.5,-109 330.5,-109"/>
+<text text-anchor="middle" x="314" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">labels</text>
+</a>
+</g>
+</g>
+<!-- profiles&#45;&gt;labels -->
+<g id="edge5" class="edge">
+<title>profiles&#45;&gt;labels</title>
+<path fill="none" stroke="#5e8074" d="M314,-145.81C314,-137.79 314,-128.05 314,-119.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="314,-119.03 318.5,-109.03 314,-114.03 314,-109.03 314,-109.03 314,-109.03 314,-114.03 309.5,-109.03 314,-119.03 314,-119.03"/>
+</g>
+<!-- recipes -->
+<g id="node8" class="node">
+<title>recipes</title>
+<g id="a_node8"><a xlink:href="#recipes" xlink:title="recipes">
+<path fill="#e2f2e4" stroke="#98baa9" d="M417.5,-109C417.5,-109 376.5,-109 376.5,-109 370.5,-109 364.5,-103 364.5,-97 364.5,-97 364.5,-85 364.5,-85 364.5,-79 370.5,-73 376.5,-73 376.5,-73 417.5,-73 417.5,-73 423.5,-73 429.5,-79 429.5,-85 429.5,-85 429.5,-97 429.5,-97 429.5,-103 423.5,-109 417.5,-109"/>
+<text text-anchor="middle" x="397" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">recipes</text>
+</a>
+</g>
+</g>
+<!-- profiles&#45;&gt;recipes -->
+<g id="edge9" class="edge">
+<title>profiles&#45;&gt;recipes</title>
+<path fill="none" stroke="#5e8074" d="M334.09,-145.81C344.69,-136.74 357.87,-125.48 369.41,-115.6"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="369.49,-115.53 380.02,-112.45 373.29,-112.28 377.09,-109.03 377.09,-109.03 377.09,-109.03 373.29,-112.28 374.17,-105.61 369.49,-115.53 369.49,-115.53"/>
+</g>
+<!-- operations -->
+<g id="node9" class="node">
+<title>operations</title>
+<g id="a_node9"><a xlink:href="#operations" xlink:title="operations">
+<path fill="#e2f2e4" stroke="#98baa9" d="M526,-109C526,-109 464,-109 464,-109 458,-109 452,-103 452,-97 452,-97 452,-85 452,-85 452,-79 458,-73 464,-73 464,-73 526,-73 526,-73 532,-73 538,-79 538,-85 538,-85 538,-97 538,-97 538,-103 532,-109 526,-109"/>
+<text text-anchor="middle" x="495" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">operations</text>
+</a>
+</g>
+</g>
+<!-- profiles&#45;&gt;operations -->
+<g id="edge7" class="edge">
+<title>profiles&#45;&gt;operations</title>
+<path fill="none" stroke="#5e8074" d="M347.2,-149.98C373.72,-139.57 411.4,-124.79 442.07,-112.76"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="442.45,-112.61 453.4,-113.15 447.11,-110.79 451.76,-108.96 451.76,-108.96 451.76,-108.96 447.11,-110.79 450.12,-104.77 442.45,-112.61 442.45,-112.61"/>
+</g>
+<!-- imports -->
+<g id="node10" class="node">
+<title>imports</title>
+<g id="a_node10"><a xlink:href="#imports" xlink:title="imports">
+<path fill="#e2f2e4" stroke="#98baa9" d="M616,-109C616,-109 572,-109 572,-109 566,-109 560,-103 560,-97 560,-97 560,-85 560,-85 560,-79 566,-73 572,-73 572,-73 616,-73 616,-73 622,-73 628,-79 628,-85 628,-85 628,-97 628,-97 628,-103 622,-109 616,-109"/>
+<text text-anchor="middle" x="594" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">imports</text>
+</a>
+</g>
+</g>
+<!-- profiles&#45;&gt;imports -->
+<g id="edge3" class="edge">
+<title>profiles&#45;&gt;imports</title>
+<path fill="none" stroke="#5e8074" d="M347.06,-156.87C392.89,-148.05 478.07,-130.44 549,-109 549.33,-108.9 549.66,-108.8 549.99,-108.7"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="550.27,-108.61 561.18,-109.75 555.02,-107.04 559.77,-105.48 559.77,-105.48 559.77,-105.48 555.02,-107.04 558.36,-101.2 550.27,-108.61 550.27,-108.61"/>
+</g>
+<!-- meals -->
+<g id="node6" class="node">
+<title>meals</title>
+<g id="a_node6"><a xlink:href="#meals" xlink:title="meals">
+<path fill="#e2f2e4" stroke="#98baa9" d="M232.5,-36C232.5,-36 197.5,-36 197.5,-36 191.5,-36 185.5,-30 185.5,-24 185.5,-24 185.5,-12 185.5,-12 185.5,-6 191.5,0 197.5,0 197.5,0 232.5,0 232.5,0 238.5,0 244.5,-6 244.5,-12 244.5,-12 244.5,-24 244.5,-24 244.5,-30 238.5,-36 232.5,-36"/>
+<text text-anchor="middle" x="215" y="-14.9" font-family="Helvetica,sans-Serif" font-size="12.00">meals</text>
+</a>
+</g>
+</g>
+<!-- journal_days&#45;&gt;meals -->
+<g id="edge6" class="edge">
+<title>journal_days&#45;&gt;meals</title>
+<path fill="none" stroke="#5e8074" d="M215,-72.81C215,-64.79 215,-55.05 215,-46.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="215,-46.03 219.5,-36.03 215,-41.03 215,-36.03 215,-36.03 215,-36.03 215,-41.03 210.5,-36.03 215,-46.03 215,-46.03"/>
+</g>
+<!-- import_rows -->
+<g id="node11" class="node">
+<title>import_rows</title>
+<g id="a_node11"><a xlink:href="#import_rows" xlink:title="import_rows">
+<path fill="#e2f2e4" stroke="#98baa9" d="M630,-36C630,-36 558,-36 558,-36 552,-36 546,-30 546,-24 546,-24 546,-12 546,-12 546,-6 552,0 558,0 558,0 630,0 630,0 636,0 642,-6 642,-12 642,-12 642,-24 642,-24 642,-30 636,-36 630,-36"/>
+<text text-anchor="middle" x="594" y="-14.9" font-family="Helvetica,sans-Serif" font-size="12.00">import_rows</text>
+</a>
+</g>
+</g>
+<!-- imports&#45;&gt;import_rows -->
+<g id="edge2" class="edge">
+<title>imports&#45;&gt;import_rows</title>
+<path fill="none" stroke="#5e8074" d="M594,-72.81C594,-64.79 594,-55.05 594,-46.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="594,-46.03 598.5,-36.03 594,-41.03 594,-36.03 594,-36.03 594,-36.03 594,-41.03 589.5,-36.03 594,-46.03 594,-46.03"/>
+</g>
+</g>
+</svg>
+</section><section><h3>Source, recipe and serving lineage</h3><svg width="419pt" height="202pt"
+ viewBox="0.00 0.00 418.66 202.16" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(10.08 192.08)">
+<title>D</title>
+<!-- sources -->
+<g id="node1" class="node">
+<title>sources</title>
+<g id="a_node1"><a xlink:href="#sources" xlink:title="sources">
+<path fill="#e2f2e4" stroke="#98baa9" d="M95,-182C95,-182 51,-182 51,-182 45,-182 39,-176 39,-170 39,-170 39,-158 39,-158 39,-152 45,-146 51,-146 51,-146 95,-146 95,-146 101,-146 107,-152 107,-158 107,-158 107,-170 107,-170 107,-176 101,-182 95,-182"/>
+<text text-anchor="middle" x="73" y="-160.9" font-family="Helvetica,sans-Serif" font-size="12.00">sources</text>
+</a>
+</g>
+</g>
+<!-- foods -->
+<g id="node2" class="node">
+<title>foods</title>
+<g id="a_node2"><a xlink:href="#foods" xlink:title="foods">
+<path fill="#e2f2e4" stroke="#98baa9" d="M89,-109C89,-109 57,-109 57,-109 51,-109 45,-103 45,-97 45,-97 45,-85 45,-85 45,-79 51,-73 57,-73 57,-73 89,-73 89,-73 95,-73 101,-79 101,-85 101,-85 101,-97 101,-97 101,-103 95,-109 89,-109"/>
+<text text-anchor="middle" x="73" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">foods</text>
+</a>
+</g>
+</g>
+<!-- sources&#45;&gt;foods -->
+<g id="edge2" class="edge">
+<title>sources&#45;&gt;foods</title>
+<path fill="none" stroke="#5e8074" d="M73,-145.81C73,-137.79 73,-128.05 73,-119.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="73,-119.03 77.5,-109.03 73,-114.03 73,-109.03 73,-109.03 73,-109.03 73,-114.03 68.5,-109.03 73,-119.03 73,-119.03"/>
+</g>
+<!-- food_units -->
+<g id="node3" class="node">
+<title>food_units</title>
+<g id="a_node3"><a xlink:href="#food_units" xlink:title="food_units">
+<path fill="#e2f2e4" stroke="#98baa9" d="M72,-36C72,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 72,0 72,0 78,0 84,-6 84,-12 84,-12 84,-24 84,-24 84,-30 78,-36 72,-36"/>
+<text text-anchor="middle" x="42" y="-14.9" font-family="Helvetica,sans-Serif" font-size="12.00">food_units</text>
+</a>
+</g>
+</g>
+<!-- foods&#45;&gt;food_units -->
+<g id="edge1" class="edge">
+<title>foods&#45;&gt;food_units</title>
+<path fill="none" stroke="#5e8074" d="M65.5,-72.81C61.92,-64.62 57.55,-54.62 53.56,-45.48"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="53.44,-45.19 53.56,-34.23 51.44,-40.61 49.44,-36.03 49.44,-36.03 49.44,-36.03 51.44,-40.61 45.31,-37.83 53.44,-45.19 53.44,-45.19"/>
+</g>
+<!-- ingredients -->
+<g id="node4" class="node">
+<title>ingredients</title>
+<g id="a_node4"><a xlink:href="#ingredients" xlink:title="ingredients">
+<path fill="#e2f2e4" stroke="#98baa9" d="M182.5,-36C182.5,-36 117.5,-36 117.5,-36 111.5,-36 105.5,-30 105.5,-24 105.5,-24 105.5,-12 105.5,-12 105.5,-6 111.5,0 117.5,0 117.5,0 182.5,0 182.5,0 188.5,0 194.5,-6 194.5,-12 194.5,-12 194.5,-24 194.5,-24 194.5,-30 188.5,-36 182.5,-36"/>
+<text text-anchor="middle" x="150" y="-14.9" font-family="Helvetica,sans-Serif" font-size="12.00">ingredients</text>
+</a>
+</g>
+</g>
+<!-- foods&#45;&gt;ingredients -->
+<g id="edge3" class="edge">
+<title>foods&#45;&gt;ingredients</title>
+<path fill="none" stroke="#5e8074" d="M91.64,-72.81C101.38,-63.83 113.46,-52.69 124.1,-42.89"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="124.18,-42.81 134.58,-39.34 127.86,-39.42 131.53,-36.03 131.53,-36.03 131.53,-36.03 127.86,-39.42 128.48,-32.72 124.18,-42.81 124.18,-42.81"/>
+</g>
+<!-- meal_items -->
+<g id="node9" class="node">
+<title>meal_items</title>
+<g id="a_node9"><a xlink:href="#meal_items" xlink:title="meal_items">
+<path fill="#e2f2e4" stroke="#98baa9" d="M297,-36C297,-36 229,-36 229,-36 223,-36 217,-30 217,-24 217,-24 217,-12 217,-12 217,-6 223,0 229,0 229,0 297,0 297,0 303,0 309,-6 309,-12 309,-12 309,-24 309,-24 309,-30 303,-36 297,-36"/>
+<text text-anchor="middle" x="263" y="-14.9" font-family="Helvetica,sans-Serif" font-size="12.00">meal_items</text>
+</a>
+</g>
+</g>
+<!-- foods&#45;&gt;meal_items -->
+<g id="edge6" class="edge">
+<title>foods&#45;&gt;meal_items</title>
+<path fill="none" stroke="#5e8074" d="M101.02,-77.51C104.7,-75.96 108.43,-74.41 112,-73 143.14,-60.66 178.36,-47.99 206.95,-38.03"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="207.32,-37.9 218.25,-38.88 212.05,-36.26 216.77,-34.62 216.77,-34.62 216.77,-34.62 212.05,-36.26 215.3,-30.37 207.32,-37.9 207.32,-37.9"/>
+</g>
+<!-- labels -->
+<g id="node5" class="node">
+<title>labels</title>
+<g id="a_node5"><a xlink:href="#labels" xlink:title="labels">
+<path fill="#e2f2e4" stroke="#98baa9" d="M168.5,-109C168.5,-109 135.5,-109 135.5,-109 129.5,-109 123.5,-103 123.5,-97 123.5,-97 123.5,-85 123.5,-85 123.5,-79 129.5,-73 135.5,-73 135.5,-73 168.5,-73 168.5,-73 174.5,-73 180.5,-79 180.5,-85 180.5,-85 180.5,-97 180.5,-97 180.5,-103 174.5,-109 168.5,-109"/>
+<text text-anchor="middle" x="152" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">labels</text>
+</a>
+</g>
+</g>
+<!-- labels&#45;&gt;ingredients -->
+<g id="edge4" class="edge">
+<title>labels&#45;&gt;ingredients</title>
+<path fill="none" stroke="#5e8074" d="M151.52,-72.81C151.29,-64.79 151.02,-55.05 150.76,-46.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="150.76,-46.02 154.98,-35.9 150.62,-41.03 150.48,-36.03 150.48,-36.03 150.48,-36.03 150.62,-41.03 145.98,-36.16 150.76,-46.02 150.76,-46.02"/>
+</g>
+<!-- labels&#45;&gt;meal_items -->
+<g id="edge7" class="edge">
+<title>labels&#45;&gt;meal_items</title>
+<path fill="none" stroke="#5e8074" d="M178.59,-72.99C193.31,-63.58 211.79,-51.76 227.71,-41.57"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="227.82,-41.5 238.67,-39.9 232.03,-38.81 236.24,-36.11 236.24,-36.11 236.24,-36.11 232.03,-38.81 233.82,-32.32 227.82,-41.5 227.82,-41.5"/>
+</g>
+<!-- recipes -->
+<g id="node6" class="node">
+<title>recipes</title>
+<g id="a_node6"><a xlink:href="#recipes" xlink:title="recipes">
+<path fill="#e2f2e4" stroke="#98baa9" d="M280.5,-182C280.5,-182 239.5,-182 239.5,-182 233.5,-182 227.5,-176 227.5,-170 227.5,-170 227.5,-158 227.5,-158 227.5,-152 233.5,-146 239.5,-146 239.5,-146 280.5,-146 280.5,-146 286.5,-146 292.5,-152 292.5,-158 292.5,-158 292.5,-170 292.5,-170 292.5,-176 286.5,-182 280.5,-182"/>
+<text text-anchor="middle" x="260" y="-160.9" font-family="Helvetica,sans-Serif" font-size="12.00">recipes</text>
+</a>
+</g>
+</g>
+<!-- recipe_versions -->
+<g id="node7" class="node">
+<title>recipe_versions</title>
+<g id="a_node7"><a xlink:href="#recipe_versions" xlink:title="recipe_versions">
+<path fill="#e2f2e4" stroke="#98baa9" d="M305.5,-109C305.5,-109 214.5,-109 214.5,-109 208.5,-109 202.5,-103 202.5,-97 202.5,-97 202.5,-85 202.5,-85 202.5,-79 208.5,-73 214.5,-73 214.5,-73 305.5,-73 305.5,-73 311.5,-73 317.5,-79 317.5,-85 317.5,-85 317.5,-97 317.5,-97 317.5,-103 311.5,-109 305.5,-109"/>
+<text text-anchor="middle" x="260" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">recipe_versions</text>
+</a>
+</g>
+</g>
+<!-- recipes&#45;&gt;recipe_versions -->
+<g id="edge10" class="edge">
+<title>recipes&#45;&gt;recipe_versions</title>
+<path fill="none" stroke="#5e8074" d="M260,-145.81C260,-137.79 260,-128.05 260,-119.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="260,-119.03 264.5,-109.03 260,-114.03 260,-109.03 260,-109.03 260,-109.03 260,-114.03 255.5,-109.03 260,-119.03 260,-119.03"/>
+</g>
+<!-- recipe_versions&#45;&gt;ingredients -->
+<g id="edge5" class="edge">
+<title>recipe_versions&#45;&gt;ingredients</title>
+<path fill="none" stroke="#5e8074" d="M233.65,-72.99C219.07,-63.58 200.75,-51.76 184.98,-41.57"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="184.92,-41.54 178.95,-32.33 180.71,-38.83 176.51,-36.11 176.51,-36.11 176.51,-36.11 180.71,-38.83 174.07,-39.89 184.92,-41.54 184.92,-41.54"/>
+</g>
+<!-- recipe_versions&#45;&gt;meal_items -->
+<g id="edge9" class="edge">
+<title>recipe_versions&#45;&gt;meal_items</title>
+<path fill="none" stroke="#5e8074" d="M260.73,-72.81C261.07,-64.79 261.48,-55.05 261.86,-46.07"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="261.86,-46.02 266.78,-36.22 262.07,-41.02 262.28,-36.03 262.28,-36.03 262.28,-36.03 262.07,-41.02 257.78,-35.84 261.86,-46.02 261.86,-46.02"/>
+</g>
+<!-- meals -->
+<g id="node8" class="node">
+<title>meals</title>
+<g id="a_node8"><a xlink:href="#meals" xlink:title="meals">
+<path fill="#e2f2e4" stroke="#98baa9" d="M386.5,-109C386.5,-109 351.5,-109 351.5,-109 345.5,-109 339.5,-103 339.5,-97 339.5,-97 339.5,-85 339.5,-85 339.5,-79 345.5,-73 351.5,-73 351.5,-73 386.5,-73 386.5,-73 392.5,-73 398.5,-79 398.5,-85 398.5,-85 398.5,-97 398.5,-97 398.5,-103 392.5,-109 386.5,-109"/>
+<text text-anchor="middle" x="369" y="-87.9" font-family="Helvetica,sans-Serif" font-size="12.00">meals</text>
+</a>
+</g>
+</g>
+<!-- meals&#45;&gt;meal_items -->
+<g id="edge8" class="edge">
+<title>meals&#45;&gt;meal_items</title>
+<path fill="none" stroke="#5e8074" d="M343.61,-72.99C329.68,-63.67 312.23,-51.97 297.13,-41.86"/>
+<polygon fill="#5e8074" stroke="#5e8074" points="296.86,-41.68 291.05,-32.37 292.7,-38.9 288.55,-36.11 288.55,-36.11 288.55,-36.11 292.7,-38.9 286.05,-39.85 296.86,-41.68 296.86,-41.68"/>
+</g>
+</g>
+</svg>
+</section>
+<article><h3>Why some values appear twice</h3><p>Recipes have a stable ID and a sequence of separately calibrated versions. Ingredient rows belong to one version. A confirmed meal item stores its own serving and nutrients alongside a reference to its source. Food imports can therefore change without rewriting diaries. A deliberate meal edit replaces its items. Full edit history is outside this draft.</p>
+<p>Composite foreign keys carry owner_id to keep a private recipe or label inside its owner’s records. Catalogue IDs are global. Child-side foreign keys under a profile cascade on account removal. Routine deletion uses tombstones. Permit hard deletion of private dependencies only during controlled purge, since cascading deletes can otherwise remove linked snapshots.</p></article>
+<h2 id="dict">Searchable data dictionary</h2><p>Generated from PostgreSQL after applying both migrations. The title type requires 1–160 trimmed characters. The amount domain accepts zero. The positive domain excludes it. Both reject nonfinite values and require numbers below one billion. Null represents an unknown value unless the record defines another meaning.</p>
+<input id="q" type="search" placeholder="Table, field or constraint" aria-label="Filter dictionary"><button onclick="expand(true)">Expand</button><button onclick="expand(false)">Collapse</button><button onclick="window.print()">Print</button> <span id="count"></span>
+<details class="obj" id="profiles" open><summary>profiles <small>TABLE · 6 columns</small></summary><p>One account per auth identity. Holds current zone, opt-in, lifecycle and monotonic meal cursor. No email duplication.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>zone</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>analytics_opt_in</td><td>boolean</td><td>NO</td><td>false</td></tr><tr><td>state</td><td>text</td><td>NO</td><td>&#x27;active&#x27;::text</td></tr><tr><td>cursor_no</td><td>bigint</td><td>NO</td><td>0</td></tr><tr><td>created_at</td><td>timestamp with time zone</td><td>NO</td><td>now()</td></tr></tbody></table></div><code>CHECK ((cursor_no &gt;= 0))</code><code>CHECK ((state = ANY (ARRAY[&#x27;active&#x27;::text, &#x27;closing&#x27;::text])))</code><code>FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE</code><code>NOT NULL analytics_opt_in</code><code>NOT NULL created_at</code><code>NOT NULL cursor_no</code><code>NOT NULL owner_id</code><code>NOT NULL state</code><code>NOT NULL zone</code><code>PRIMARY KEY (owner_id)</code></details><details class="obj" id="journal_days" open><summary>journal_days <small>TABLE · 4 columns</small></summary><p>One local calendar date per owner. A null completion timestamp means open. Completion uses the day revision.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>day</td><td>date</td><td>NO</td><td>—</td></tr><tr><td>completed_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr><tr><td>revision</td><td>bigint</td><td>NO</td><td>0</td></tr></tbody></table></div><code>CHECK ((revision &gt;= 0))</code><code>FOREIGN KEY (owner_id) REFERENCES plate.profiles(owner_id) ON DELETE CASCADE</code><code>NOT NULL day</code><code>NOT NULL owner_id</code><code>NOT NULL revision</code><code>PRIMARY KEY (owner_id, day)</code></details><details class="obj" id="weights" open><summary>weights <small>TABLE · 5 columns</small></summary><p>One kg measurement per date. Independent of food completion. Keep its own revision and deletion marker.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>day</td><td>date</td><td>NO</td><td>—</td></tr><tr><td>kg</td><td>positive</td><td>NO</td><td>—</td></tr><tr><td>revision</td><td>bigint</td><td>NO</td><td>1</td></tr><tr><td>deleted_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr></tbody></table></div><code>FOREIGN KEY (owner_id) REFERENCES plate.profiles(owner_id) ON DELETE CASCADE</code><code>NOT NULL day</code><code>NOT NULL kg</code><code>NOT NULL owner_id</code><code>NOT NULL revision</code><code>PRIMARY KEY (owner_id, day)</code></details><details class="obj" id="goals" open><summary>goals <small>TABLE · 8 columns</small></summary><p>Full optional targets effective from the indicated date. A row of nulls explicitly clears previous goals.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>effective_on</td><td>date</td><td>NO</td><td>—</td></tr><tr><td>kcal</td><td>positive</td><td>YES</td><td>—</td></tr><tr><td>protein_g</td><td>positive</td><td>YES</td><td>—</td></tr><tr><td>carb_g</td><td>positive</td><td>YES</td><td>—</td></tr><tr><td>fat_g</td><td>positive</td><td>YES</td><td>—</td></tr><tr><td>fibre_g</td><td>positive</td><td>YES</td><td>—</td></tr><tr><td>revision</td><td>bigint</td><td>NO</td><td>1</td></tr></tbody></table></div><code>FOREIGN KEY (owner_id) REFERENCES plate.profiles(owner_id) ON DELETE CASCADE</code><code>NOT NULL effective_on</code><code>NOT NULL owner_id</code><code>NOT NULL revision</code><code>PRIMARY KEY (owner_id, effective_on)</code></details><details class="obj" id="sources" open><summary>sources <small>TABLE · 6 columns</small></summary><p>Evidence and attribution for a dataset. Only approved sources can surface in the catalogue.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>name</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>evidence</td><td>text</td><td>YES</td><td>—</td></tr><tr><td>attribution</td><td>text</td><td>YES</td><td>—</td></tr><tr><td>reviewed_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr><tr><td>status</td><td>text</td><td>NO</td><td>—</td></tr></tbody></table></div><code>CHECK (((status &lt;&gt; &#x27;approved&#x27;::text) OR ((NULLIF(btrim(evidence), &#x27;&#x27;::text) IS NOT NULL) AND (reviewed_at IS NOT NULL))))</code><code>CHECK ((status = ANY (ARRAY[&#x27;pending&#x27;::text, &#x27;approved&#x27;::text, &#x27;blocked&#x27;::text])))</code><code>NOT NULL id</code><code>NOT NULL name</code><code>NOT NULL status</code><code>PRIMARY KEY (id)</code></details><details class="obj" id="foods" open><summary>foods <small>TABLE · 16 columns</small></summary><p>One prepared food revision. New nutritional values should receive a new UUID. Keep historical source references.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>source_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>external_key</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>revision</td><td>integer</td><td>NO</td><td>—</td></tr><tr><td>name</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>preparation</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>basis_unit</td><td>text</td><td>NO</td><td>—</td></tr><tr><td>basis_qty</td><td>positive</td><td>NO</td><td>—</td></tr><tr><td>kcal</td><td>amount</td><td>NO</td><td>—</td></tr><tr><td>protein_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>carb_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fat_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fibre_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>reviewed_by</td><td>text</td><td>YES</td><td>—</td></tr><tr><td>reviewed_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr><tr><td>status</td><td>text</td><td>NO</td><td>—</td></tr></tbody></table></div><code>CHECK (((status &lt;&gt; &#x27;published&#x27;::text) OR ((reviewed_at IS NOT NULL) AND (NULLIF(btrim(reviewed_by), &#x27;&#x27;::text) IS NOT NULL))))</code><code>CHECK ((basis_unit = ANY (ARRAY[&#x27;g&#x27;::text, &#x27;ml&#x27;::text, &#x27;serving&#x27;::text])))</code><code>CHECK ((revision &gt; 0))</code><code>CHECK ((status = ANY (ARRAY[&#x27;draft&#x27;::text, &#x27;published&#x27;::text, &#x27;quarantined&#x27;::text, &#x27;retired&#x27;::text])))</code><code>FOREIGN KEY (source_id) REFERENCES plate.sources(id)</code><code>NOT NULL basis_qty</code><code>NOT NULL basis_unit</code><code>NOT NULL external_key</code><code>NOT NULL id</code><code>NOT NULL kcal</code><code>NOT NULL name</code><code>NOT NULL preparation</code><code>NOT NULL revision</code><code>NOT NULL source_id</code><code>NOT NULL status</code><code>PRIMARY KEY (id)</code><code>UNIQUE (source_id, external_key, revision)</code></details><details class="obj" id="food_units" open><summary>food_units <small>TABLE · 3 columns</small></summary><p>One named conversion per food revision. A value of 30 for a slice with a gram basis means 30 g per slice.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>food_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>unit</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>basis_units</td><td>positive</td><td>NO</td><td>—</td></tr></tbody></table></div><code>FOREIGN KEY (food_id) REFERENCES plate.foods(id)</code><code>NOT NULL basis_units</code><code>NOT NULL food_id</code><code>NOT NULL unit</code><code>PRIMARY KEY (food_id, unit)</code></details><details class="obj" id="labels" open><summary>labels <small>TABLE · 12 columns</small></summary><p>Owner-only custom food versions. Leave missing macros null. Increment revision for a changed label.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>revision</td><td>integer</td><td>NO</td><td>—</td></tr><tr><td>name</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>basis_unit</td><td>text</td><td>NO</td><td>—</td></tr><tr><td>basis_qty</td><td>positive</td><td>NO</td><td>—</td></tr><tr><td>kcal</td><td>amount</td><td>NO</td><td>—</td></tr><tr><td>protein_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>carb_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fat_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fibre_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>archived_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr></tbody></table></div><code>CHECK ((basis_unit = ANY (ARRAY[&#x27;g&#x27;::text, &#x27;ml&#x27;::text, &#x27;serving&#x27;::text])))</code><code>CHECK ((revision &gt; 0))</code><code>FOREIGN KEY (owner_id) REFERENCES plate.profiles(owner_id) ON DELETE CASCADE</code><code>NOT NULL basis_qty</code><code>NOT NULL basis_unit</code><code>NOT NULL id</code><code>NOT NULL kcal</code><code>NOT NULL name</code><code>NOT NULL owner_id</code><code>NOT NULL revision</code><code>PRIMARY KEY (owner_id, id, revision)</code></details><details class="obj" id="recipes" open><summary>recipes <small>TABLE · 3 columns</small></summary><p>Durable dish identity. Group repeat-use analytics by this ID across revisions. Archiving should remove it from new choices.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>archived_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr></tbody></table></div><code>FOREIGN KEY (owner_id) REFERENCES plate.profiles(owner_id) ON DELETE CASCADE</code><code>NOT NULL id</code><code>NOT NULL owner_id</code><code>PRIMARY KEY (owner_id, id)</code></details><details class="obj" id="recipe_versions" open><summary>recipe_versions <small>TABLE · 8 columns</small></summary><p>Immutable once sealed via the controlled update. Calibrate cooked yield and bowl per version. Never share a single gram conversion across dishes.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>recipe_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>version</td><td>integer</td><td>NO</td><td>—</td></tr><tr><td>name</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>cooked_g</td><td>positive</td><td>NO</td><td>—</td></tr><tr><td>bowl_g</td><td>positive</td><td>NO</td><td>—</td></tr><tr><td>created_at</td><td>timestamp with time zone</td><td>NO</td><td>now()</td></tr><tr><td>sealed_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr></tbody></table></div><code>CHECK (((bowl_g)::numeric &lt;= (cooked_g)::numeric))</code><code>CHECK ((version &gt; 0))</code><code>FOREIGN KEY (owner_id, recipe_id) REFERENCES plate.recipes(owner_id, id) ON DELETE CASCADE</code><code>NOT NULL bowl_g</code><code>NOT NULL cooked_g</code><code>NOT NULL created_at</code><code>NOT NULL name</code><code>NOT NULL owner_id</code><code>NOT NULL recipe_id</code><code>NOT NULL version</code><code>PRIMARY KEY (owner_id, recipe_id, version)</code></details><details class="obj" id="ingredients" open><summary>ingredients <small>TABLE · 17 columns</small></summary><p>One ordered snapshot per ingredient. Store totals after conversion, not per-100 values. Exactly one food or private label is referenced.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>recipe_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>version</td><td>integer</td><td>NO</td><td>—</td></tr><tr><td>line_no</td><td>integer</td><td>NO</td><td>—</td></tr><tr><td>food_id</td><td>uuid</td><td>YES</td><td>—</td></tr><tr><td>label_id</td><td>uuid</td><td>YES</td><td>—</td></tr><tr><td>label_revision</td><td>integer</td><td>YES</td><td>—</td></tr><tr><td>name</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>preparation</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>qty</td><td>positive</td><td>NO</td><td>—</td></tr><tr><td>unit</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>edible_fraction</td><td>positive</td><td>NO</td><td>1</td></tr><tr><td>kcal</td><td>amount</td><td>NO</td><td>—</td></tr><tr><td>protein_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>carb_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fat_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fibre_g</td><td>amount</td><td>YES</td><td>—</td></tr></tbody></table></div><code>CHECK ((((label_id IS NULL) = (label_revision IS NULL)) AND (num_nonnulls(food_id, label_id) = 1)))</code><code>CHECK (((edible_fraction)::numeric &lt;= (1)::numeric))</code><code>CHECK ((line_no &gt; 0))</code><code>FOREIGN KEY (food_id) REFERENCES plate.foods(id)</code><code>FOREIGN KEY (owner_id, label_id, label_revision) REFERENCES plate.labels(owner_id, id, revision) ON DELETE CASCADE</code><code>FOREIGN KEY (owner_id, recipe_id, version) REFERENCES plate.recipe_versions(owner_id, recipe_id, version) ON DELETE CASCADE</code><code>NOT NULL edible_fraction</code><code>NOT NULL kcal</code><code>NOT NULL line_no</code><code>NOT NULL name</code><code>NOT NULL owner_id</code><code>NOT NULL preparation</code><code>NOT NULL qty</code><code>NOT NULL recipe_id</code><code>NOT NULL unit</code><code>NOT NULL version</code><code>PRIMARY KEY (owner_id, recipe_id, version, line_no)</code></details><details class="obj" id="meals" open><summary>meals <small>TABLE · 7 columns</small></summary><p>One confirmed group on a local date. An expected revision protects changes. Deleted rows are tombstones until retention policy allows cleanup.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>day</td><td>date</td><td>NO</td><td>—</td></tr><tr><td>slot</td><td>text</td><td>NO</td><td>—</td></tr><tr><td>revision</td><td>bigint</td><td>NO</td><td>—</td></tr><tr><td>deleted_at</td><td>timestamp with time zone</td><td>YES</td><td>—</td></tr><tr><td>updated_at</td><td>timestamp with time zone</td><td>NO</td><td>now()</td></tr></tbody></table></div><code>CHECK ((revision &gt; 0))</code><code>CHECK ((slot = ANY (ARRAY[&#x27;breakfast&#x27;::text, &#x27;mid_morning&#x27;::text, &#x27;lunch&#x27;::text, &#x27;snacks&#x27;::text, &#x27;dinner&#x27;::text, &#x27;extras&#x27;::text])))</code><code>FOREIGN KEY (owner_id, day) REFERENCES plate.journal_days(owner_id, day) ON DELETE CASCADE</code><code>NOT NULL day</code><code>NOT NULL id</code><code>NOT NULL owner_id</code><code>NOT NULL revision</code><code>NOT NULL slot</code><code>NOT NULL updated_at</code><code>PRIMARY KEY (owner_id, id)</code></details><details class="obj" id="meal_items" open><summary>meal_items <small>TABLE · 17 columns</small></summary><p>Ordered portions with recorded values and conversion inputs. Replacement is atomic. Legacy imports may lack a live source and must retain provenance.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>meal_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>line_no</td><td>integer</td><td>NO</td><td>—</td></tr><tr><td>name</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>qty</td><td>positive</td><td>NO</td><td>—</td></tr><tr><td>unit</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>food_id</td><td>uuid</td><td>YES</td><td>—</td></tr><tr><td>label_id</td><td>uuid</td><td>YES</td><td>—</td></tr><tr><td>label_revision</td><td>integer</td><td>YES</td><td>—</td></tr><tr><td>recipe_id</td><td>uuid</td><td>YES</td><td>—</td></tr><tr><td>version</td><td>integer</td><td>YES</td><td>—</td></tr><tr><td>basis</td><td>jsonb</td><td>NO</td><td>—</td></tr><tr><td>kcal</td><td>amount</td><td>NO</td><td>—</td></tr><tr><td>protein_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>carb_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fat_g</td><td>amount</td><td>YES</td><td>—</td></tr><tr><td>fibre_g</td><td>amount</td><td>YES</td><td>—</td></tr></tbody></table></div><code>CHECK ((((recipe_id IS NULL) = (version IS NULL)) AND ((label_id IS NULL) = (label_revision IS NULL)) AND (num_nonnulls(food_id, label_id, recipe_id) &lt;= 1)))</code><code>CHECK (((jsonb_typeof(basis) = &#x27;object&#x27;::text) AND (basis &lt;&gt; &#x27;{}&#x27;::jsonb)))</code><code>CHECK ((line_no &gt; 0))</code><code>FOREIGN KEY (food_id) REFERENCES plate.foods(id)</code><code>FOREIGN KEY (owner_id, label_id, label_revision) REFERENCES plate.labels(owner_id, id, revision) ON DELETE CASCADE</code><code>FOREIGN KEY (owner_id, meal_id) REFERENCES plate.meals(owner_id, id) ON DELETE CASCADE</code><code>FOREIGN KEY (owner_id, recipe_id, version) REFERENCES plate.recipe_versions(owner_id, recipe_id, version) ON DELETE CASCADE</code><code>NOT NULL basis</code><code>NOT NULL kcal</code><code>NOT NULL line_no</code><code>NOT NULL meal_id</code><code>NOT NULL name</code><code>NOT NULL owner_id</code><code>NOT NULL qty</code><code>NOT NULL unit</code><code>PRIMARY KEY (owner_id, meal_id, line_no)</code></details><details class="obj" id="operations" open><summary>operations <small>TABLE · 8 columns</small></summary><p>Private replay receipts. Per-owner sequence supports an ordered pull design. Requests are sensitive. No client table reads.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>op_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>seq</td><td>bigint</td><td>NO</td><td>—</td></tr><tr><td>entity</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>record_key</td><td>text</td><td>NO</td><td>—</td></tr><tr><td>request</td><td>jsonb</td><td>NO</td><td>—</td></tr><tr><td>result</td><td>jsonb</td><td>NO</td><td>—</td></tr><tr><td>applied_at</td><td>timestamp with time zone</td><td>NO</td><td>now()</td></tr></tbody></table></div><code>FOREIGN KEY (owner_id) REFERENCES plate.profiles(owner_id) ON DELETE CASCADE</code><code>NOT NULL applied_at</code><code>NOT NULL entity</code><code>NOT NULL op_id</code><code>NOT NULL owner_id</code><code>NOT NULL record_key</code><code>NOT NULL request</code><code>NOT NULL result</code><code>NOT NULL seq</code><code>PRIMARY KEY (owner_id, op_id)</code><code>UNIQUE (owner_id, seq)</code></details><details class="obj" id="imports" open><summary>imports <small>TABLE · 7 columns</small></summary><p>Unique import per owner and stable source key. Keep aggregate counts and status separate from raw uploaded files.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>source_key</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>format_version</td><td>integer</td><td>NO</td><td>—</td></tr><tr><td>status</td><td>text</td><td>NO</td><td>—</td></tr><tr><td>counts</td><td>jsonb</td><td>NO</td><td>&#x27;{}&#x27;::jsonb</td></tr><tr><td>created_at</td><td>timestamp with time zone</td><td>NO</td><td>now()</td></tr></tbody></table></div><code>CHECK ((format_version &gt; 0))</code><code>CHECK ((status = ANY (ARRAY[&#x27;staged&#x27;::text, &#x27;committed&#x27;::text, &#x27;failed&#x27;::text, &#x27;undone&#x27;::text])))</code><code>FOREIGN KEY (owner_id) REFERENCES plate.profiles(owner_id) ON DELETE CASCADE</code><code>NOT NULL counts</code><code>NOT NULL created_at</code><code>NOT NULL format_version</code><code>NOT NULL id</code><code>NOT NULL owner_id</code><code>NOT NULL source_key</code><code>NOT NULL status</code><code>PRIMARY KEY (owner_id, id)</code><code>UNIQUE (owner_id, source_key)</code></details><details class="obj" id="import_rows" open><summary>import_rows <small>TABLE · 7 columns</small></summary><p>Per-batch mapping for conditional undo. Prior snapshots are private. Require an explicit retention period.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>batch_id</td><td>uuid</td><td>NO</td><td>—</td></tr><tr><td>entity</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>source_row</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>record_key</td><td>title</td><td>NO</td><td>—</td></tr><tr><td>applied_revision</td><td>bigint</td><td>NO</td><td>—</td></tr><tr><td>prior_record</td><td>jsonb</td><td>YES</td><td>—</td></tr></tbody></table></div><code>FOREIGN KEY (owner_id, batch_id) REFERENCES plate.imports(owner_id, id) ON DELETE CASCADE</code><code>NOT NULL applied_revision</code><code>NOT NULL batch_id</code><code>NOT NULL entity</code><code>NOT NULL owner_id</code><code>NOT NULL record_key</code><code>NOT NULL source_row</code><code>PRIMARY KEY (owner_id, batch_id, entity, source_row)</code></details><details class="obj" id="catalogue" open><summary>catalogue <small>VIEW · 15 columns</small></summary><p>Owner-executed projection of published foods with approved sources and allowed units. No private foods, reviewer identity or evidence fields.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>id</td><td>uuid</td><td>Derived</td><td>—</td></tr><tr><td>name</td><td>title</td><td>Derived</td><td>—</td></tr><tr><td>preparation</td><td>title</td><td>Derived</td><td>—</td></tr><tr><td>revision</td><td>integer</td><td>Derived</td><td>—</td></tr><tr><td>basis_qty</td><td>positive</td><td>Derived</td><td>—</td></tr><tr><td>basis_unit</td><td>text</td><td>Derived</td><td>—</td></tr><tr><td>kcal</td><td>amount</td><td>Derived</td><td>—</td></tr><tr><td>protein_g</td><td>amount</td><td>Derived</td><td>—</td></tr><tr><td>carb_g</td><td>amount</td><td>Derived</td><td>—</td></tr><tr><td>fat_g</td><td>amount</td><td>Derived</td><td>—</td></tr><tr><td>fibre_g</td><td>amount</td><td>Derived</td><td>—</td></tr><tr><td>source_name</td><td>title</td><td>Derived</td><td>—</td></tr><tr><td>attribution</td><td>text</td><td>Derived</td><td>—</td></tr><tr><td>reviewed_at</td><td>timestamp with time zone</td><td>Derived</td><td>—</td></tr><tr><td>units</td><td>jsonb</td><td>Derived</td><td>—</td></tr></tbody></table></div></details><details class="obj" id="day_totals" open><summary>day_totals <small>VIEW · 13 columns</small></summary><p>Invoker view over nondeleted meals only. Unknown counts and known sums are separate. No row means no active food.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>Derived</td><td>—</td></tr><tr><td>day</td><td>date</td><td>Derived</td><td>—</td></tr><tr><td>completed_at</td><td>timestamp with time zone</td><td>Derived</td><td>—</td></tr><tr><td>items</td><td>bigint</td><td>Derived</td><td>—</td></tr><tr><td>kcal</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>protein_g</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>missing_protein</td><td>bigint</td><td>Derived</td><td>—</td></tr><tr><td>carb_g</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>missing_carb</td><td>bigint</td><td>Derived</td><td>—</td></tr><tr><td>fat_g</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>missing_fat</td><td>bigint</td><td>Derived</td><td>—</td></tr><tr><td>fibre_g</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>missing_fibre</td><td>bigint</td><td>Derived</td><td>—</td></tr></tbody></table></div></details><details class="obj" id="recipe_totals" open><summary>recipe_totals <small>VIEW · 11 columns</small></summary><p>Invoker view for sealed versions. A missing ingredient nutrient makes that whole batch nutrient unknown.</p><div class="overflow"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th></tr></thead><tbody><tr><td>owner_id</td><td>uuid</td><td>Derived</td><td>—</td></tr><tr><td>recipe_id</td><td>uuid</td><td>Derived</td><td>—</td></tr><tr><td>version</td><td>integer</td><td>Derived</td><td>—</td></tr><tr><td>name</td><td>title</td><td>Derived</td><td>—</td></tr><tr><td>cooked_g</td><td>positive</td><td>Derived</td><td>—</td></tr><tr><td>bowl_g</td><td>positive</td><td>Derived</td><td>—</td></tr><tr><td>kcal</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>protein_g</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>carb_g</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>fat_g</td><td>numeric</td><td>Derived</td><td>—</td></tr><tr><td>fibre_g</td><td>numeric</td><td>Derived</td><td>—</td></tr></tbody></table></div></details>
+<h2 id="write">Write contract and nutrition arithmetic</h2>
+<article><h3>One durable operation per confirmation</h3><p>Call plate.apply with a fresh operation UUID and the JSON below under the owner’s verified session. This example uses the disposable demo IDs. Generate fresh IDs in a real client. The account must already have an active profile. The chosen local calendar date stays attached to the draft across midnight.</p>
+<pre>SELECT plate.apply('00000000-0000-4000-8000-000000000101', '{
+  "action":"put", "expected":0,
+  "id":"00000000-0000-4000-8000-000000000020",
+  "day":"2026-12-21", "slot":"lunch",
+  "items":[{"recipe":"00000000-0000-4000-8000-000000000005",
+            "version":1,"qty":1.5,"unit":"katori"}]
+}'::jsonb);</pre>
+<p>Put creates at expected revision zero or replaces a live meal at its current revision. The three source alternatives are food, label with label_revision, and recipe with version. Each includes qty and unit. A food can include edible_fraction for grams. The command accepts up to 100 items and limits stored request size. An API must separately cap incoming body size and decimal precision.</p>
+<p>Delete and restore take id and expected. Complete and reopen take day and its expected day revision. The returned seq orders changes for one owner. The returned revision belongs to the target meal or day. Refresh both affected day revisions after a move. Repeating an identical operation returns its receipt. Reusing its key with another payload fails.</p>
+<h3>Worked calculation</h3>
+<p>450 g lentils × 116/100 + 10 g oil × 900/100 + 70 g onion × 40/100 + 80 g tomato × 18/100 = 654.4 kcal. Measured cooked yield is 600 g. The four ingredients weighed 610 g before final cooking. Use 600 g as the divisor. A 150 g bowl gives 163.6 kcal. A 225 g serving gives 245.4 kcal by grams or by 1.5 calibrated bowls.</p>
+<p>Multiply before dividing. Preserve numeric precision through aggregation and round only the final display. Four bowls total 654.4 and display as 654 kcal. A user seeing 164 per rounded bowl should be able to inspect the calculation. A 250 g bone-in serving at 70% contributes 175 g edible exactly once. Require explicit conversions for volume and mass.</p>
+<h3>Reporting contract</h3>
+<p>The day view excludes deleted meals. The known macro subtotal travels with a missing-item count. Preserve zero as data. A recipe with an unknown ingredient nutrient marks that nutrient unknown for the whole recipe. The weekly function includes only completed nonempty days within the selected seven calendar dates, with separate counts for each nutrient. Build missing calendar slots on the client and never fill them with fabricated zeros.</p>
+<p>Read the latest goal row effective on or before the viewed date. A null goal hides that meter. Weights are dated measurements only. They never close or reopen days. Any food edit reopens the affected day and a date move reopens both.</p></article>
+<h2 id="sync">Offline state and conflict resolution</h2>
+<article><h3>Proposed IndexedDB contract</h3><p>Keep separate namespaces for a guest installation and each verified subject. Store journal aggregates keyed by owner and ID, immutable recipe versions by dish and version, private drafts by local editor ID, catalogue cache by revision, a pending queue by operation UUID and a pull cursor per owner. A guest has no cloud identity. Never infer permission to upload guest rows from sign-in.</p>
+<ol><li><b>Local commit.</b> Store the edited aggregate, prior revision and queued command in one browser transaction. Allocate the operation ID before the first send. A quota error leaves the editor dirty. A local acknowledgement is distinct from cloud confirmation.</li>
+<li><b>Replay.</b> Send operations in dependency order for the same record. On timeout retry the same ID and immutable body with bounded backoff. If the account changes, suspend the queue. Apply a confirmed receipt atomically with removal of the pending entry.</li>
+<li><b>Merge.</b> The SQL command serialises changes by locking one profile. Independent meal IDs coexist. A stale expected revision aborts the transaction. Fetch both versions, show changes and let the user discard, revise or restore. A deleted record cannot be revived by a normal edit. Rebase only with explicit user consent and a new operation ID.</li>
+<li><b>Pull to another device.</b> Implement an owner-scoped server endpoint that returns minimal change descriptors after the last acknowledged sequence. Fetch affected meals and both day states. Persist the cursor only after durable local application. A missing cursor window must trigger full resynchronisation. Never expose raw operation bodies.</li></ol>
+<p><b>Remaining scope.</b> Current receipts cover meals and completion only. Extend the cursor protocol to recipes, label revisions, goals and weights before enabling general cross-device sync. Choose a maximum offline horizon and force stale clients to resynchronise before purging receipts or tombstones. Until then keep these records in test data only.</p></article>
+<h2 id="access">Trust boundaries and account lifecycle</h2>
+<article><p>Supabase Auth supplies auth.users and auth.uid(). The test harness substitutes a local identity function solely in its disposable database. Never install that substitute on a server. A trusted onboarding transaction must create one profile after identity verification and validate the chosen IANA time zone.</p>
+<table><tr><th>Principal</th><th>Read and write boundary</th></tr>
+<tr><td>Guest or anonymous</td><td>No plate schema access. Ship a reviewed public catalogue snapshot to the guest cache. Local drafts stay on-device.</td></tr>
+<tr><td>Authenticated owner</td><td>Read own active rows through policies. Call reviewed functions. No direct table writes. Operation bodies and import before-images have no client grants.</td></tr>
+<tr><td>Catalogue reader</td><td>Only the projected view exposes published, approved records. Keep evidence and reviewer identities private. The view intentionally uses owner access to its restricted source tables.</td></tr>
+<tr><td>Reviewer and importer</td><td>Dedicated server workflows still required. Check role and ownership on every request. Never send elevated service credentials to the browser.</td></tr></table>
+<p>Security-definer code fixes its search path and obtains the owner from the verified identity. Keep migration ownership isolated and audit default grants. PostgreSQL table owners and bypass roles can bypass ordinary row policies. Test with actual client roles before enabling API exposure.</p>
+<p>On deletion, require a fresh identity check, lock the account, move it to closing, reject further writes, revoke sessions, purge active records and keep a minimal deletion receipt outside diary content. Set an approved backup expiry policy before release. Offline devices cannot be remotely cleared while disconnected. Require local cleanup on next contact and communicate the limitation.</p>
+<p>References · <a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">PostgreSQL row policies</a> · <a href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase roles</a> · <a href="https://www.postgresql.org/docs/current/datatype-numeric.html">Numeric precision</a></p></article>
+<h2 id="data">Migration, recovery and reversibility</h2>
+<article><p>Read dailyPlateJournal2 on the original origin first. If absent, map dailyPlateDec21v1 day zero to 21 December 2026. Never merge both automatically. If parsing fails, offer recovery before fallback. Leave the original untouched and do not seed another user’s account with personal defaults.</p>
+<ol><li>Export a versioned private JSON file with stable installation and record identifiers, date keys, nutrient nulls, recipe versions, weights, targets and completion flags. CSV alone cannot restore the diary.</li><li>Validate structure, size, reference ownership, units and date boundaries in a staging process. Generate stable row IDs for legacy entries using source installation, collection and original position. Preserve distinct identical meals. Show destination and conflicts before upload.</li><li>Use the unique source key to detect file replay. For overlapping newer backups reconcile stable source rows across batches. Lock the owner, write in dependency order, verify record counts and daily sums, then publish the receipt in one transaction. On error roll back and record a safe failure status separately.</li><li>Undo only rows whose current revision still equals applied_revision. Flag edited rows for review. Restore prior values from protected before-images within the approved undo window. Define limits, expiry and version upgrade rules before release.</li></ol>
+<p>For legacy items with no ingredient history, retain the original nutrient snapshot and an explicit legacy basis. A trusted import path must handle them. The public meal command requires exactly one known source.</p></article>
+<h2 id="scale">Queries, indexes and scaling</h2>
+<article><p>The active meal partial index restricts reads by owner and date. Primary keys cover goal history, ordered ingredients and ordered meal lines. The unique owner sequence supports incremental pull. The recipe repeat index supports per-owner reuse checks. Prefix search targets lower-case names. Cross-language and fuzzy search require measured demand before adding another index.</p><pre>-- Read examples in an authenticated session with plate schema access.
+select * from plate.week_ending(date '2026-12-27');
+select * from plate.goals where owner_id=auth.uid() and effective_on<=date '2026-12-27'
+order by effective_on desc limit 1;
+select * from plate.catalogue where lower(name) like 'chi%' order by name,id limit 20;
+select m.id,m.slot,m.revision,i.line_no,i.name,i.qty,i.unit,i.kcal
+from plate.meals m join plate.meal_items i on (m.owner_id,m.id)=(i.owner_id,i.meal_id)
+where m.owner_id=auth.uid() and m.day=date '2026-12-21' and m.deleted_at is null
+order by m.slot,m.id,i.line_no;
+</pre>
+<p>Benchmark with synthetic accounts skewed toward frequent loggers. Start with 1,000 foods and 5,000 items per test user, inspect EXPLAIN (ANALYZE, BUFFERS) in staging and measure cold versus warm runs. For the client, measure 50 runs on mid-range Android hardware against the PRD targets of p95 below 250 ms local search and 500 ms durable local save. These targets have not been measured.</p>
+<p>The profile lock simplifies ordering but serialises one owner’s writes. Watch lock wait time, queue length, stale edit rate and receipt growth. Keep bulk import work outside the lock until commit. Consider daily materialisation only if indexed seven-day reads miss the measured latency budget.</p></article>
+<h2 id="trace">Journey to storage mapping</h2><p>All 32 Phase 03 journeys reference the 61 Phase 02 screens. UI prefixes are omitted in the second column. The first 24 journeys cover the 27 core PRD requirements. Discovery and Later rows identify dependencies only. The last column is work outside this SQL reference.</p>
+<div id="mapping" class="overflow"><table><thead><tr><th>Journey</th><th>PRD and UI IDs</th><th>Data touched</th><th>Additional work</th></tr></thead><tbody><tr><td><b>UJ-01</b><br>Log a first meal<br><small>Local pilot</small></td><td>J01 J02 J05 J06<br><small>UI · F01 F02 F05 J01 J03 N01 X02</small></td><td><a href="#profiles">profiles</a> <a href="#journal_days">journal_days</a> <a href="#meals">meals</a> <a href="#meal_items">meal_items</a></td><td>Initialise guest workspace</td></tr><tr><td><b>UJ-02</b><br>Log without a connection<br><small>Local pilot</small></td><td>S01 J03 J06<br><small>UI · F01 F02 F03 F05 J01 J03 N02</small></td><td><a href="#catalogue">catalogue</a> <a href="#labels">labels</a> <a href="#operations">operations</a></td><td>Cache and outbox</td></tr><tr><td><b>UJ-03</b><br>Correct a quick log<br><small>Local pilot</small></td><td>J04 J02 J05<br><small>UI · F02 F04 F05 J01 J03</small></td><td><a href="#meals">meals</a> <a href="#meal_items">meal_items</a></td><td>Text parser and review</td></tr><tr><td><b>UJ-04</b><br>Resolve edible weight<br><small>Local pilot</small></td><td>J02 R03 D01<br><small>UI · F01 F02 F05 J01 J03</small></td><td><a href="#foods">foods</a> <a href="#food_units">food_units</a> <a href="#meal_items">meal_items</a></td><td>Food picker and yield</td></tr><tr><td><b>UJ-05</b><br>Record a private label<br><small>Local pilot</small></td><td>J03 D01 A01 P01<br><small>UI · F02 F03 F05 J01 K01 K07</small></td><td><a href="#labels">labels</a> <a href="#meal_items">meal_items</a></td><td>Private label writer</td></tr><tr><td><b>UJ-06</b><br>Backdate and repeat a meal<br><small>Local pilot</small></td><td>J01 J05 R04<br><small>UI · F05 J01 J02 J06</small></td><td><a href="#journal_days">journal_days</a> <a href="#meals">meals</a> <a href="#meal_items">meal_items</a></td><td>Generate fresh IDs for copy</td></tr><tr><td><b>UJ-07</b><br>Delete or restore an item<br><small>Local pilot</small></td><td>J05 A02 J06<br><small>UI · J01 J04 J05</small></td><td><a href="#meals">meals</a> <a href="#journal_days">journal_days</a> <a href="#operations">operations</a></td><td>Undo confirmation</td></tr><tr><td><b>UJ-08</b><br>Protect unfinished edits<br><small>Local pilot</small></td><td>J06 S01<br><small>UI · A01 K01 K02 M02 N03 X01 X02</small></td><td><a href="#operations">operations</a></td><td>Local draft recovery only</td></tr><tr><td><b>UJ-09</b><br>Calibrate a home recipe<br><small>Local pilot</small></td><td>R01 R02 R03 J05<br><small>UI · F01 F02 F05 J01 K01 K02 K03 K04 K05</small></td><td><a href="#recipes">recipes</a> <a href="#recipe_versions">recipe_versions</a> <a href="#ingredients">ingredients</a> <a href="#recipe_totals">recipe_totals</a></td><td>Ingredient calculator and sealing service</td></tr><tr><td><b>UJ-10</b><br>Repeat a fractional serving<br><small>Local pilot</small></td><td>R02 R03 R04 J05<br><small>UI · F05 J01 J03 K01 K05 K06</small></td><td><a href="#recipe_versions">recipe_versions</a> <a href="#meal_items">meal_items</a></td><td>Repeat picker</td></tr><tr><td><b>UJ-11</b><br>Revise a recipe without changing history<br><small>Local pilot</small></td><td>R04 R02<br><small>UI · J01 J04 K01 K02 K03 K04 K06</small></td><td><a href="#recipes">recipes</a> <a href="#recipe_versions">recipe_versions</a> <a href="#meal_items">meal_items</a></td><td>Version comparison</td></tr><tr><td><b>UJ-12</b><br>Review a day with missing nutrients<br><small>Local pilot</small></td><td>A01 A02 A03 J05<br><small>UI · A01 A02 F02 F05 J01 J04 J07</small></td><td><a href="#journal_days">journal_days</a> <a href="#day_totals">day_totals</a></td><td>Day picker and denominator display</td></tr><tr><td><b>UJ-13</b><br>Manage weight and personal goals<br><small>Local pilot</small></td><td>A02 A04 J01<br><small>UI · A01 A03 J01 J08 T01 T02</small></td><td><a href="#weights">weights</a> <a href="#goals">goals</a></td><td>Goal and weight commands</td></tr><tr><td><b>UJ-14</b><br>Choose privacy and clear local data<br><small>Local pilot</small></td><td>P03 P02 M02<br><small>UI · M02 N01 N03 T01 T03 X03</small></td><td><a href="#profiles">profiles</a></td><td>Consent UI and local erase</td></tr><tr><td><b>UJ-15</b><br>Export the original journal<br><small>Local pilot</small></td><td>M01 M02 P03<br><small>UI · M01 M02 M06</small></td><td><a href="#imports">imports</a></td><td>Old-origin exporter</td></tr><tr><td><b>UJ-16</b><br>Restore a backup safely<br><small>Local pilot</small></td><td>M03 M04 M05<br><small>UI · J01 M03 M04 M05 M06 N01</small></td><td><a href="#imports">imports</a> <a href="#import_rows">import_rows</a></td><td>Validate and stage file</td></tr><tr><td><b>UJ-17</b><br>Handle a failed transfer or undo<br><small>Local pilot</small></td><td>M03 M04 M05<br><small>UI · J01 M03 M04 M05 M06</small></td><td><a href="#imports">imports</a> <a href="#import_rows">import_rows</a></td><td>Reconcile and undo transaction</td></tr><tr><td><b>UJ-18</b><br>Verify an email link<br><small>Account beta</small></td><td>P01 P03<br><small>UI · U01 U02 U04</small></td><td><a href="#profiles">profiles</a></td><td>Identity provider and profile setup</td></tr><tr><td><b>UJ-19</b><br>Choose whether to upload guest data<br><small>Account beta</small></td><td>P01 M03 M04 M05<br><small>UI · J01 M04 M05 U02 U03</small></td><td><a href="#imports">imports</a> <a href="#import_rows">import_rows</a></td><td>Explicit guest transfer</td></tr><tr><td><b>UJ-20</b><br>Synchronise after reconnecting<br><small>Account beta</small></td><td>S01 S02 P01<br><small>UI · J01 S01 S03 U01 U02 U04</small></td><td><a href="#operations">operations</a> <a href="#profiles">profiles</a></td><td>Pull API and local retries</td></tr><tr><td><b>UJ-21</b><br>Resolve an offline conflict<br><small>Account beta</small></td><td>S03 S02 P01<br><small>UI · J01 S01 S02</small></td><td><a href="#operations">operations</a> <a href="#meals">meals</a></td><td>Conflict resolution UI</td></tr><tr><td><b>UJ-22</b><br>Sign out on a shared device<br><small>Account beta</small></td><td>P01 P02 S02<br><small>UI · S01 S03 U01 U04 U05</small></td><td><a href="#profiles">profiles</a> <a href="#operations">operations</a></td><td>Local cache isolation</td></tr><tr><td><b>UJ-23</b><br>Delete a cloud account<br><small>Account beta</small></td><td>P02 P03 M02<br><small>UI · M02 T01 U01 U04 U06</small></td><td><a href="#profiles">profiles</a></td><td>Retention and session revocation</td></tr><tr><td><b>UJ-24</b><br>Review a disputed food<br><small>Account beta</small></td><td>D01 D02 R04 P01<br><small>UI · D01 D02 D03</small></td><td><a href="#sources">sources</a> <a href="#foods">foods</a> <a href="#food_units">food_units</a></td><td>Reviewer workflow</td></tr><tr><td><b>UJ-25</b><br>Review Hinglish or voice input<br><small>Discovery</small></td><td>J04 P03<br><small>UI · B01 F01 F02 F04 F05 J01</small></td><td><a href="#catalogue">catalogue</a></td><td>Consent and transcript review</td></tr><tr><td><b>UJ-26</b><br>Review a meal photo<br><small>Discovery</small></td><td>J02 J04 P03<br><small>UI · B02 B03 F01 F02 F05 J01</small></td><td><a href="#catalogue">catalogue</a></td><td>Image processing boundary</td></tr><tr><td><b>UJ-27</b><br>Estimate without a scale<br><small>Discovery</small></td><td>D02 R01 R03<br><small>UI · B05 F05 J01 K02 K03 K04 K05</small></td><td><a href="#recipes">recipes</a> <a href="#ingredients">ingredients</a></td><td>Template registry</td></tr><tr><td><b>UJ-28</b><br>Divide a batch into equal shares<br><small>Discovery</small></td><td>R02 R03<br><small>UI · B04 F05 J01 K04 K05</small></td><td><a href="#recipe_versions">recipe_versions</a></td><td>Count-only yield mode</td></tr><tr><td><b>UJ-29</b><br>Accept a household invitation<br><small>Later</small></td><td>P01<br><small>UI · H01 H02 H03</small></td><td><a href="#profiles">profiles</a></td><td>Membership and invitation model</td></tr><tr><td><b>UJ-30</b><br>Log a shared dish privately<br><small>Later</small></td><td>P01 R04<br><small>UI · F05 H01 H03 J01 K05</small></td><td><a href="#recipe_versions">recipe_versions</a></td><td>Version sharing permissions</td></tr><tr><td><b>UJ-31</b><br>Purchase or decline a plan<br><small>Later</small></td><td>P01 P02<br><small>UI · Y01 Y02 Y03</small></td><td><a href="#profiles">profiles</a></td><td>Verified payment events</td></tr><tr><td><b>UJ-32</b><br>Stop renewal before account closure<br><small>Later</small></td><td>P02 M02<br><small>UI · U04 U06 Y03</small></td><td><a href="#profiles">profiles</a></td><td>Subscription lifecycle</td></tr></tbody></table></div>
+<article><h3>Future extensions</h3><p>For assisted logging, keep a short-lived consented proposal separate from a confirmed meal. For equal portions, add a count basis with mutually exclusive weight and count constraints. Household sharing should grant access to an explicit version through memberships and invitations. Publish a separate shareable projection without exposing labels or journals.</p>
+<p>For billing, keep provider events under unique provider and event IDs. Reconcile signed events into entitlements independently of food access. Ending renewal must never delete nutrition data. None of these proposed extensions are created by the migrations.</p></article>
+<h2 id="qa">Verification and release gates</h2>
+<article><p>Executed in PGlite 0.6.3, PostgreSQL 19.0 compiled for WebAssembly, with synthetic data and simulated authenticated and anonymous roles. The SQL targets PostgreSQL 15 or newer. Run it again against the intended hosted version.</p><pre>PASS  sealed recipe immutable
+PASS  ingredient history protected
+PASS  batch total
+PASS  fractional bowl
+PASS  retry has one revision
+PASS  changed replay rejected
+PASS  stale revision rejected
+PASS  grams equal bowls
+PASS  bad second item rolls back
+PASS  original survived rollback
+PASS  yield plus private label
+PASS  unknown protein count
+PASS  no false zero average
+PASS  empty day excluded
+PASS  cannot close empty day
+PASS  no implicit revival
+PASS  undo reopens day
+PASS  direct writes blocked
+PASS  owner isolation
+PASS  view isolation
+PASS  foreign recipe denied
+PASS  foreign label denied
+PASS  completed days only
+PASS  denominator for missing fibre
+PASS  zero protein is known
+PASS  move reopens source and destination
+PASS  zero quantity rejected
+PASS  negative quantity rejected
+PASS  empty item list rejected
+PASS  anonymous blocked
+PASS  withdrawn source hidden
+PASS  unapproved publication rejected
+PASS  history after withdrawal
+PASS  closing account cannot write
+PASS  closing account is hidden
+PASS  cascade cleanup
+</pre>
+<p><b>Before release.</b> Verify real JWT identity and default grants in isolated staging. Run simultaneous writes from independent connections. Test offline refresh, sign-out, cursor expiry, recovery from an interrupted import and a restored backup. Review the private-data retention policy and validate the real catalogue before exposing it. No hosted database was modified.</p>
+<p><b>Phase 05 handoff.</b> The UI needs visually and semantically distinct states for unknown, partial, estimated and confirmed nutrient values. Show the exact date, serving basis, local save, pending acknowledgement, conflict, recovery and undo states with accessible text.</p></article>
+<a class="top" href="#home">Top</a>
+<script>
+const objs=[...document.querySelectorAll('details.obj')],q=document.getElementById('q')
+function filter(){let n=0;for(let d of objs){d.hidden=!d.textContent.toLowerCase().includes(q.value.toLowerCase().trim());if(!d.hidden)n++}document.getElementById('count').textContent=n+' objects'}
+function expand(v){for(let d of objs)if(!d.hidden)d.open=v}
+function follow(){let d=document.getElementById(location.hash.slice(1));if(d?.tagName==='DETAILS'){q.value='';filter();d.open=true;d.scrollIntoView()}}
+q.oninput=filter;window.onhashchange=follow;filter();expand(false);follow()
+let state;window.onbeforeprint=()=>{state=objs.map(d=>d.open);expand(true)};window.onafterprint=()=>objs.forEach((d,i)=>d.open=state[i])
+</script></html>

@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.openai/
+.DS_Store
+*.log
+dbtmp/
+.next/
+coverage/
+__pycache__/

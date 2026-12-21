@@ -1,0 +1,92 @@
+import {PGlite} from '@electric-sql/pglite'
+import {readFileSync,writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const db=new PGlite()
+const run=async s=>{try{return await db.exec(s)}catch(e){console.error(e.message, e.where, e.position&&s.slice(+e.position-55,+e.position+80));process.exit(1)}}
+const query=async s=>(await db.query(s)).rows
+const read=f=>readFileSync(f,'utf8')
+console.log((await query('select version() v'))[0].v)
+await run(`create role anon;create role authenticated;
+create schema auth;create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.actor',true),'')::uuid $$;
+grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`)
+await run(read('sql/001_core.sql'))
+await run(read('sql/002_commands.sql'))
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0')
+await run(`insert into auth.users values ('${id(1)}'),('${id(2)}')`)
+await run(read('sql/seed_demo.sql'))
+const log=[]
+async function ok(name,fn){await fn();log.push('PASS  '+name)}
+const check=(name,sql,expected)=>ok(name,async()=>assert.equal(Object.values((await query(sql))[0])[0],expected))
+const fails=(name,sql,pattern)=>ok(name,()=>assert.rejects(()=>db.exec(sql),pattern))
+const actor=n=>run(`reset role;set role authenticated;set test.actor='${id(n)}';`)
+const cmd=(n,p)=>`select plate.apply('${id(100+n)}','${JSON.stringify(p)}'::jsonb)`
+const bowl={recipe:id(5),version:1,unit:'katori',qty:1.5},label={label:id(4),label_revision:1,qty:50,unit:'g'}
+const meal={action:'put',expected:0,id:id(20),day:'2026-12-21',slot:'lunch',items:[bowl]}
+await fails('sealed recipe immutable','update plate.recipe_versions set bowl_g=200',/new version/)
+await fails('ingredient history protected','delete from plate.ingredients',/sealed ingredient/)
+await actor(1)
+await check('batch total','select kcal::float8 from plate.recipe_totals',654.4)
+await run(cmd(1,meal));await run(cmd(1,meal))
+await run(read("sql/queries.sql"))
+await check('fractional bowl','select kcal::float8 from plate.day_totals',245.4)
+await check('retry has one revision','select cursor_no::int from plate.profiles',1)
+await fails('changed replay rejected',cmd(1,{...meal,slot:'snacks'}),/reused/)
+await fails('stale revision rejected',cmd(2,meal),/conflict/)
+const edit={...meal,expected:1,items:[{...bowl,qty:225,unit:'g'}]}
+await run(cmd(3,edit))
+await check('grams equal bowls','select kcal::float8 from plate.day_totals',245.4)
+await fails('bad second item rolls back',cmd(4,{...meal,expected:2,items:[label,{...label,unit:'ml'}]}),/unsupported conversion/)
+await check('original survived rollback','select kcal::float8 from plate.day_totals',245.4)
+await run(cmd(5,{...meal,expected:2,items:[label,{food:id(14),qty:250,unit:'g',edible_fraction:0.7}]}))
+await check('yield plus private label','select kcal::float8 from plate.day_totals',410)
+await check('unknown protein count','select missing_protein::int from plate.day_totals',1)
+await run(cmd(6,{action:'complete',day:meal.day,expected:3}))
+await check('no false zero average',"select avg_protein from plate.week_ending('2026-12-21')",null)
+await run(cmd(7,{action:'delete',expected:3,id:meal.id}))
+await check('empty day excluded',"select completed::int from plate.week_ending('2026-12-21')",0)
+await fails('cannot close empty day',cmd(8,{action:'complete',day:meal.day,expected:5}),/empty day/)
+await fails('no implicit revival',cmd(9,{...meal,expected:4}),/restore required/)
+await run(cmd(10,{action:'restore',expected:4,id:meal.id}))
+await check('undo reopens day','select completed_at from plate.day_totals',null)
+await fails('direct writes blocked','delete from plate.meals',/permission denied/)
+await actor(2)
+await check('owner isolation','select count(*)::int from plate.meals',0)
+await check('view isolation','select count(*)::int from plate.recipe_totals',0)
+await fails('foreign recipe denied',cmd(1,meal),/invalid recipe/)
+await fails('foreign label denied',cmd(2,{...meal,items:[label]}),/unavailable food/)
+const mk=(j,qty)=>({...meal,id:id(50+j),day:'2026-12-'+(22+j),items:[{food:id(11),qty,unit:'g'}]})
+for(let j=0;j<3;j++){
+ const row=mk(j,200)
+ if(j===1)row.items.push({food:id(12),qty:500,unit:'g'})
+ if(j===2)row.items=[{food:id(12),qty:1250,unit:'g'}]
+ await run(cmd(30+j,row))
+ if(j<2)await run(cmd(40+j,{action:'complete',expected:1,day:row.day}))
+}
+await check('completed days only',"select avg_kcal::int from plate.week_ending('2026-12-24')",1900)
+await check('denominator for missing fibre',"select fibre_days::int from plate.week_ending('2026-12-24')",0)
+await check('zero protein is known',"select protein_days::int from plate.week_ending('2026-12-24')",2)
+await run(cmd(48,{...mk(0,200),expected:1,day:'2026-12-23'}))
+await check('move reopens source and destination',"select count(*)::int from plate.journal_days where completed_at is not null",0)
+await fails('zero quantity rejected',cmd(49,mk(3,0)),/check constraint/)
+await fails('negative quantity rejected',cmd(50,mk(3,-1)),/check constraint/)
+await fails('empty item list rejected',cmd(51,{...mk(3,1),items:[]}),/invalid meal/)
+await run('reset role;set role anon;')
+await fails('anonymous blocked','select * from plate.meals',/permission denied/)
+await run('reset role;')
+await run("update plate.sources set status='blocked'")
+await check('withdrawn source hidden','select count(*)::int from plate.catalogue',0)
+await fails('unapproved publication rejected',"update plate.foods set status='published'",/approval required/)
+await actor(1)
+await check('history after withdrawal','select kcal::float8 from plate.day_totals',410)
+await run("reset role;update plate.profiles set state='closing'")
+await actor(1)
+await fails('closing account cannot write',cmd(22,meal),/inactive account/)
+await check('closing account is hidden','select count(*)::int from plate.meals',0)
+await run("reset role;delete from auth.users")
+await check('cascade cleanup','select count(*)::int from plate.meal_items',0)
+const fields=await query("select table_name,column_name,data_type,domain_name,is_nullable,column_default from information_schema.columns where table_schema='plate' order by table_name,ordinal_position")
+const rules=await query("select relname as name,contype as kind, pg_get_constraintdef(c.oid) as def from pg_constraint c join pg_class t on t.oid=c.conrelid where t.relnamespace='plate'::regnamespace order by relname,contype,def")
+writeFileSync('metadata.json',JSON.stringify({fields,rules}))
+console.log(log.join('\n'));writeFileSync('TEST-RESULTS.txt',log.join('\n')+'\n')
+await db.close()

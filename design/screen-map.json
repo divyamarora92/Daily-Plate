@@ -1,0 +1,901 @@
+[
+  {
+    "id": "UI-N01",
+    "name": "First visit",
+    "module": "Navigation",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Welcome panel + zone field",
+    "requirements": "J01 M03 P03",
+    "journeys": [
+      "UJ-01",
+      "UJ-14",
+      "UJ-16"
+    ],
+    "test": "A new browser opens an empty day with no weight or goals."
+  },
+  {
+    "id": "UI-N02",
+    "name": "Offline readiness",
+    "module": "Navigation",
+    "stage": "Local pilot",
+    "surface": "Status",
+    "pattern": "Setup banner + retry",
+    "requirements": "S01 J06",
+    "journeys": [
+      "UJ-02"
+    ],
+    "test": "After setup, airplane mode and a full reload still permit a cached food entry."
+  },
+  {
+    "id": "UI-N03",
+    "name": "Main navigation",
+    "module": "Navigation",
+    "stage": "Local pilot",
+    "surface": "Shell",
+    "pattern": "Desktop rail / mobile tab bar",
+    "requirements": "J01 J06 S01",
+    "journeys": [
+      "UJ-08",
+      "UJ-14"
+    ],
+    "test": "Keyboard and touch reach the same destinations and returning restores focus."
+  },
+  {
+    "id": "UI-J01",
+    "name": "Day journal",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Day switcher + energy summary + meal group",
+    "requirements": "J01 A01 A02",
+    "journeys": [
+      "UJ-01",
+      "UJ-02",
+      "UJ-03",
+      "UJ-04",
+      "UJ-05",
+      "UJ-06",
+      "UJ-07",
+      "UJ-09",
+      "UJ-10",
+      "UJ-11",
+      "UJ-12",
+      "UJ-13",
+      "UJ-16",
+      "UJ-17",
+      "UJ-19",
+      "UJ-20",
+      "UJ-21",
+      "UJ-25",
+      "UJ-26",
+      "UJ-27",
+      "UJ-28",
+      "UJ-30"
+    ],
+    "test": "A new guest sees no example entries. An open draft remains on its date after midnight."
+  },
+  {
+    "id": "UI-J02",
+    "name": "Calendar",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Date picker + day markers",
+    "requirements": "J01",
+    "journeys": [
+      "UJ-06"
+    ],
+    "test": "Choosing 29 February 2028 opens that day and Back restores the previous date."
+  },
+  {
+    "id": "UI-J03",
+    "name": "Add to meal",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Meal selector + add menu",
+    "requirements": "J01 J05",
+    "journeys": [
+      "UJ-01",
+      "UJ-02",
+      "UJ-03",
+      "UJ-04",
+      "UJ-10"
+    ],
+    "test": "Adding from dinner carries dinner and the selected date to final review."
+  },
+  {
+    "id": "UI-J04",
+    "name": "Meal detail",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Snapshot detail + action bar",
+    "requirements": "J05 R04 P01",
+    "journeys": [
+      "UJ-07",
+      "UJ-11",
+      "UJ-12"
+    ],
+    "test": "A recipe ingredient or name change cannot recalculate yesterday\u2019s food totals."
+  },
+  {
+    "id": "UI-J05",
+    "name": "Delete and undo",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Dialog",
+    "pattern": "Alert dialog + undo status",
+    "requirements": "J05 A02",
+    "journeys": [
+      "UJ-07"
+    ],
+    "test": "Undo after a retried deletion restores one copy and updates totals once."
+  },
+  {
+    "id": "UI-J06",
+    "name": "Copy meals",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Date pair + item checklist",
+    "requirements": "J05 R04",
+    "journeys": [
+      "UJ-06"
+    ],
+    "test": "Editing a copied portion leaves the source intact. A double tap creates one copy."
+  },
+  {
+    "id": "UI-J07",
+    "name": "Day completion",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Dialog",
+    "pattern": "Confirmation dialog + exclusions",
+    "requirements": "A01 A02 A03",
+    "journeys": [
+      "UJ-12"
+    ],
+    "test": "An open 500 kcal day is omitted until explicitly completed."
+  },
+  {
+    "id": "UI-J08",
+    "name": "Weight entry",
+    "module": "Journal",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Weight field + date",
+    "requirements": "A02 J01",
+    "journeys": [
+      "UJ-13"
+    ],
+    "test": "A weight-only day appears in weight history and contributes no food average."
+  },
+  {
+    "id": "UI-F01",
+    "name": "Search foods",
+    "module": "Food entry",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Search combobox + result row",
+    "requirements": "J02 S01 D01",
+    "journeys": [
+      "UJ-01",
+      "UJ-02",
+      "UJ-04",
+      "UJ-09",
+      "UJ-25",
+      "UJ-26"
+    ],
+    "test": "Chicken results show cut, preparation and edible basis before selection."
+  },
+  {
+    "id": "UI-F02",
+    "name": "Portion and source",
+    "module": "Food entry",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Portion stepper + source disclosure",
+    "requirements": "J02 J05 R03 D01",
+    "journeys": [
+      "UJ-01",
+      "UJ-02",
+      "UJ-03",
+      "UJ-04",
+      "UJ-05",
+      "UJ-09",
+      "UJ-12",
+      "UJ-25",
+      "UJ-26"
+    ],
+    "test": "250 g bone-in at 70% shows 175 g edible. Changing yield updates the estimate before save."
+  },
+  {
+    "id": "UI-F03",
+    "name": "Custom label",
+    "module": "Food entry",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Basis picker + optional nutrient fields",
+    "requirements": "J03 A01 D01",
+    "journeys": [
+      "UJ-02",
+      "UJ-05"
+    ],
+    "test": "50 g at 400 kcal per 100 g gives 200 kcal. Blank protein stays unknown after reload."
+  },
+  {
+    "id": "UI-F04",
+    "name": "Quick log",
+    "module": "Food entry",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Editable match list + validation",
+    "requirements": "J04 J02",
+    "journeys": [
+      "UJ-03",
+      "UJ-25"
+    ],
+    "test": "\u201c2 roti, 150 g dal, curd\u201d flags curd and blocks submission until resolved or removed."
+  },
+  {
+    "id": "UI-F05",
+    "name": "Review and save",
+    "module": "Food entry",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Meal review + pending button",
+    "requirements": "J01 J04 J05 J06",
+    "journeys": [
+      "UJ-01",
+      "UJ-02",
+      "UJ-03",
+      "UJ-04",
+      "UJ-05",
+      "UJ-06",
+      "UJ-09",
+      "UJ-10",
+      "UJ-12",
+      "UJ-25",
+      "UJ-26",
+      "UJ-27",
+      "UJ-28",
+      "UJ-30"
+    ],
+    "test": "Two rapid saves commit one complete meal. An interrupted write leaves no partial meal."
+  },
+  {
+    "id": "UI-K01",
+    "name": "Recipe book",
+    "module": "Kitchen",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Recipe list + serving summary",
+    "requirements": "R01 R04 J05",
+    "journeys": [
+      "UJ-05",
+      "UJ-08",
+      "UJ-09",
+      "UJ-10",
+      "UJ-11"
+    ],
+    "test": "Opening a saved dish for dinner retains the intended meal and date."
+  },
+  {
+    "id": "UI-K02",
+    "name": "Recipe editor",
+    "module": "Kitchen",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Ingredient list + draft guard",
+    "requirements": "R01 R03",
+    "journeys": [
+      "UJ-08",
+      "UJ-09",
+      "UJ-11",
+      "UJ-27"
+    ],
+    "test": "Removing oil once subtracts its contribution once. Cancelling an edit preserves the previous recipe."
+  },
+  {
+    "id": "UI-K03",
+    "name": "Measure pot and bowl",
+    "module": "Kitchen",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Paired net-weight fields",
+    "requirements": "R01 R03",
+    "journeys": [
+      "UJ-09",
+      "UJ-11",
+      "UJ-27"
+    ],
+    "test": "A 600 g batch and 150 g serving yield four bowls. A 650 g serving blocks save."
+  },
+  {
+    "id": "UI-K04",
+    "name": "Recipe calculation",
+    "module": "Kitchen",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Calculation disclosure + validation",
+    "requirements": "R02 R03 A01",
+    "journeys": [
+      "UJ-09",
+      "UJ-11",
+      "UJ-27",
+      "UJ-28"
+    ],
+    "test": "654.4 kcal \u00d7 150 g \u00f7 600 g gives 163.6 kcal. Four servings total 654 displayed kcal."
+  },
+  {
+    "id": "UI-K05",
+    "name": "Log a recipe",
+    "module": "Kitchen",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Portion stepper + unit selector",
+    "requirements": "R02 R03 J05",
+    "journeys": [
+      "UJ-09",
+      "UJ-10",
+      "UJ-27",
+      "UJ-28",
+      "UJ-30"
+    ],
+    "test": "1.5 bowls and 225 g each yield 245.4 kcal for the reference batch."
+  },
+  {
+    "id": "UI-K06",
+    "name": "Recipe versions",
+    "module": "Kitchen",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Version comparison + archive",
+    "requirements": "R04 J05",
+    "journeys": [
+      "UJ-10",
+      "UJ-11"
+    ],
+    "test": "Archiving a changed recipe keeps old meal values and hides it from active recipes."
+  },
+  {
+    "id": "UI-K07",
+    "name": "My foods",
+    "module": "Kitchen",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Private label list + revisions",
+    "requirements": "J03 D01 P01",
+    "journeys": [
+      "UJ-05"
+    ],
+    "test": "Archiving a personal label leaves its logged servings readable and unchanged."
+  },
+  {
+    "id": "UI-A01",
+    "name": "Weekly insights",
+    "module": "Insights",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Weekly chart + data table",
+    "requirements": "A02 A03",
+    "journeys": [
+      "UJ-08",
+      "UJ-12",
+      "UJ-13"
+    ],
+    "test": "1,800 and 2,000 complete plus 500 open yield 1,900 kcal over two days."
+  },
+  {
+    "id": "UI-A02",
+    "name": "Nutrient breakdown",
+    "module": "Insights",
+    "stage": "Local pilot",
+    "surface": "Sheet",
+    "pattern": "Known subtotal + missing rows",
+    "requirements": "A01 A03 R02",
+    "journeys": [
+      "UJ-12"
+    ],
+    "test": "12 g known plus one blank reads \u201c12 g known \u00b7 1 missing\u201d. Only complete fibre records count for fibre."
+  },
+  {
+    "id": "UI-A03",
+    "name": "Weight history",
+    "module": "Insights",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Dated weight list + empty state",
+    "requirements": "A02 J01",
+    "journeys": [
+      "UJ-13"
+    ],
+    "test": "Changing weight leaves completed-day nutrition unchanged."
+  },
+  {
+    "id": "UI-T01",
+    "name": "Settings",
+    "module": "Preferences",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Preference list + zone field",
+    "requirements": "J01 A04 P03",
+    "journeys": [
+      "UJ-13",
+      "UJ-14",
+      "UJ-23"
+    ],
+    "test": "Changing zone leaves existing meals on their saved dates."
+  },
+  {
+    "id": "UI-T02",
+    "name": "Nutrition targets",
+    "module": "Preferences",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Target fields + effective date",
+    "requirements": "A04",
+    "journeys": [
+      "UJ-13"
+    ],
+    "test": "Setting tomorrow\u2019s protein goal hides the meter today if no earlier goal exists."
+  },
+  {
+    "id": "UI-T03",
+    "name": "Privacy choices",
+    "module": "Preferences",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Consent toggles + export link",
+    "requirements": "P03",
+    "journeys": [
+      "UJ-14"
+    ],
+    "test": "Decline then save a meal. No pilot event is sent and the meal remains accessible."
+  },
+  {
+    "id": "UI-X01",
+    "name": "Unsaved changes",
+    "module": "Recovery",
+    "stage": "Local pilot",
+    "surface": "Dialog",
+    "pattern": "Draft guard dialog",
+    "requirements": "J06",
+    "journeys": [
+      "UJ-08"
+    ],
+    "test": "Cancel returns to the original field with entered quantities intact."
+  },
+  {
+    "id": "UI-X02",
+    "name": "Save failed",
+    "module": "Recovery",
+    "stage": "Local pilot",
+    "surface": "Alert",
+    "pattern": "Persistent error + retry",
+    "requirements": "J06 S01",
+    "journeys": [
+      "UJ-01",
+      "UJ-08"
+    ],
+    "test": "A full device shows the unsaved amount and retry commits it exactly once."
+  },
+  {
+    "id": "UI-X03",
+    "name": "Clear local journal",
+    "module": "Recovery",
+    "stage": "Local pilot",
+    "surface": "Dialog",
+    "pattern": "Destructive confirmation",
+    "requirements": "P02 J06",
+    "journeys": [
+      "UJ-14"
+    ],
+    "test": "Cancel preserves every entry. Local removal never sends an account deletion request."
+  },
+  {
+    "id": "UI-M01",
+    "name": "Legacy journal detection",
+    "module": "Transfer",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Storage source picker",
+    "requirements": "M01",
+    "journeys": [
+      "UJ-15"
+    ],
+    "test": "A corrupt newer record prompts recovery before reading the older copy. In the older format day zero maps to 21 Dec 2026."
+  },
+  {
+    "id": "UI-M02",
+    "name": "Export centre",
+    "module": "Transfer",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Format chooser + privacy notice",
+    "requirements": "M02 P03",
+    "journeys": [
+      "UJ-08",
+      "UJ-14",
+      "UJ-15",
+      "UJ-23"
+    ],
+    "test": "A signed-out guest exports a restorable file without network access after setup."
+  },
+  {
+    "id": "UI-M03",
+    "name": "Select backup",
+    "module": "Transfer",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "File input + validation list",
+    "requirements": "M03",
+    "journeys": [
+      "UJ-16",
+      "UJ-17"
+    ],
+    "test": "Corrupt, truncated or unsupported input leaves destination unchanged."
+  },
+  {
+    "id": "UI-M04",
+    "name": "Import preview",
+    "module": "Transfer",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Destination summary + conflict rows",
+    "requirements": "M03 M04",
+    "journeys": [
+      "UJ-16",
+      "UJ-17",
+      "UJ-19"
+    ],
+    "test": "Replaying the same backup adds no duplicates. Two real identical meals with distinct IDs survive."
+  },
+  {
+    "id": "UI-M05",
+    "name": "Transfer receipt",
+    "module": "Transfer",
+    "stage": "Local pilot",
+    "surface": "Page",
+    "pattern": "Receipt + conditional undo",
+    "requirements": "M04 M05",
+    "journeys": [
+      "UJ-16",
+      "UJ-17",
+      "UJ-19"
+    ],
+    "test": "A post-import change is flagged for review on undo. Unrelated meals remain untouched."
+  },
+  {
+    "id": "UI-M06",
+    "name": "Transfer recovery",
+    "module": "Transfer",
+    "stage": "Local pilot",
+    "surface": "Alert",
+    "pattern": "Recovery banner + safe report",
+    "requirements": "M01 M03 M05",
+    "journeys": [
+      "UJ-15",
+      "UJ-16",
+      "UJ-17"
+    ],
+    "test": "An interrupted transfer restores the destination and allows a clean retry."
+  },
+  {
+    "id": "UI-U01",
+    "name": "Email access",
+    "module": "Identity",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Email form + neutral receipt",
+    "requirements": "P01 P03",
+    "journeys": [
+      "UJ-18",
+      "UJ-20",
+      "UJ-22",
+      "UJ-23"
+    ],
+    "test": "Cancelling sign-in leaves guest records local and unchanged."
+  },
+  {
+    "id": "UI-U02",
+    "name": "Verify email link",
+    "module": "Identity",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Verification status + resend",
+    "requirements": "P01 P03",
+    "journeys": [
+      "UJ-18",
+      "UJ-19",
+      "UJ-20"
+    ],
+    "test": "A reused link reveals no private journal and offers a fresh request."
+  },
+  {
+    "id": "UI-U03",
+    "name": "Move guest journal",
+    "module": "Identity",
+    "stage": "Account beta",
+    "surface": "Dialog",
+    "pattern": "Scope preview + explicit opt-in",
+    "requirements": "P01 M03 M04",
+    "journeys": [
+      "UJ-19"
+    ],
+    "test": "Skipping transfer sends no guest entries to the server and keeps a recoverable guest copy."
+  },
+  {
+    "id": "UI-U04",
+    "name": "Account settings",
+    "module": "Identity",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Account menu + sync state",
+    "requirements": "P01 P02",
+    "journeys": [
+      "UJ-18",
+      "UJ-20",
+      "UJ-22",
+      "UJ-23",
+      "UJ-32"
+    ],
+    "test": "A second signed-in account cannot retrieve the first account\u2019s export by ID."
+  },
+  {
+    "id": "UI-U05",
+    "name": "Sign out or switch",
+    "module": "Identity",
+    "stage": "Account beta",
+    "surface": "Dialog",
+    "pattern": "Pending edits warning",
+    "requirements": "P01 P02",
+    "journeys": [
+      "UJ-22"
+    ],
+    "test": "Switching accounts leaves no prior journal visible through Back or offline cache."
+  },
+  {
+    "id": "UI-U06",
+    "name": "Delete account",
+    "module": "Identity",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Verification dialog + retention notice",
+    "requirements": "P02 P03",
+    "journeys": [
+      "UJ-23",
+      "UJ-32"
+    ],
+    "test": "Cancelled requests leave data intact. Confirmed deletion rejects writes from an old session."
+  },
+  {
+    "id": "UI-S01",
+    "name": "Sync centre",
+    "module": "Sync",
+    "stage": "Account beta",
+    "surface": "Sheet",
+    "pattern": "Sync status + retry",
+    "requirements": "S01 S02",
+    "journeys": [
+      "UJ-20",
+      "UJ-21",
+      "UJ-22"
+    ],
+    "test": "Two devices adding distinct meals retain both after reconnect. A retry of either keeps one copy."
+  },
+  {
+    "id": "UI-S02",
+    "name": "Resolve conflicting edits",
+    "module": "Sync",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Two-version comparison",
+    "requirements": "S03",
+    "journeys": [
+      "UJ-21"
+    ],
+    "test": "Deferring retains the offline edit. Explicit discard removes only the conflicting draft."
+  },
+  {
+    "id": "UI-S03",
+    "name": "Connection or session lost",
+    "module": "Sync",
+    "stage": "Account beta",
+    "surface": "Alert",
+    "pattern": "Session notice + reauthentication",
+    "requirements": "S02 P01 P02",
+    "journeys": [
+      "UJ-20",
+      "UJ-22"
+    ],
+    "test": "Reauthentication as the same owner resumes one pending change. A different owner sees none of it."
+  },
+  {
+    "id": "UI-D01",
+    "name": "Review queue",
+    "module": "Catalogue",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Review filters + result list",
+    "requirements": "D01 P01",
+    "journeys": [
+      "UJ-24"
+    ],
+    "test": "A regular user opening this route receives access denied without catalogue drafts."
+  },
+  {
+    "id": "UI-D02",
+    "name": "Food evidence",
+    "module": "Catalogue",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Evidence form + approval gate",
+    "requirements": "D01 D02 R04",
+    "journeys": [
+      "UJ-24"
+    ],
+    "test": "A disputed food is hidden from new selection while old meals keep original values."
+  },
+  {
+    "id": "UI-D03",
+    "name": "Source register",
+    "module": "Catalogue",
+    "stage": "Account beta",
+    "surface": "Page",
+    "pattern": "Source status + licence details",
+    "requirements": "D02 D01",
+    "journeys": [
+      "UJ-24"
+    ],
+    "test": "A pending source blocks publication even if nutrient fields are complete."
+  },
+  {
+    "id": "UI-B01",
+    "name": "Hinglish or voice input",
+    "module": "Assisted entry",
+    "stage": "Discovery",
+    "surface": "Sheet",
+    "pattern": "Consent + transcript editor",
+    "requirements": "J04 P03",
+    "journeys": [
+      "UJ-25"
+    ],
+    "test": "\u201cDo roti aur thoda dahi\u201d asks for curd quantity before save."
+  },
+  {
+    "id": "UI-B02",
+    "name": "Photo capture",
+    "module": "Assisted entry",
+    "stage": "Discovery",
+    "surface": "Page",
+    "pattern": "Camera permission + preview",
+    "requirements": "J04 P03",
+    "journeys": [
+      "UJ-26"
+    ],
+    "test": "Cancelling before submission sends no photo. A failed analysis offers manual logging."
+  },
+  {
+    "id": "UI-B03",
+    "name": "Review suggestions",
+    "module": "Assisted entry",
+    "stage": "Discovery",
+    "surface": "Page",
+    "pattern": "Candidate cards + portion editor",
+    "requirements": "J02 J04 R03",
+    "journeys": [
+      "UJ-26"
+    ],
+    "test": "Rejecting one suggestion removes its energy. An unresolved dish blocks submission."
+  },
+  {
+    "id": "UI-B04",
+    "name": "Equal portions",
+    "module": "Assisted entry",
+    "stage": "Discovery",
+    "surface": "Sheet",
+    "pattern": "Share count + estimate badge",
+    "requirements": "R02 R03",
+    "journeys": [
+      "UJ-28"
+    ],
+    "test": "One quarter of the reference pot is 163.6 kcal and clearly marked estimated."
+  },
+  {
+    "id": "UI-B05",
+    "name": "Regional templates",
+    "module": "Assisted entry",
+    "stage": "Discovery",
+    "surface": "Page",
+    "pattern": "Template browser + editable copy",
+    "requirements": "R01 D02",
+    "journeys": [
+      "UJ-27"
+    ],
+    "test": "Editing the copy leaves the template and other users\u2019 versions intact."
+  },
+  {
+    "id": "UI-H01",
+    "name": "Household members",
+    "module": "Household",
+    "stage": "Later",
+    "surface": "Page",
+    "pattern": "Role list + revoke dialog",
+    "requirements": "P01 P02",
+    "journeys": [
+      "UJ-29",
+      "UJ-30"
+    ],
+    "test": "A removed member loses group access without losing personal history."
+  },
+  {
+    "id": "UI-H02",
+    "name": "Invitation review",
+    "module": "Household",
+    "stage": "Later",
+    "surface": "Page",
+    "pattern": "Invitation scope + accept",
+    "requirements": "P01",
+    "journeys": [
+      "UJ-29"
+    ],
+    "test": "A revoked invitation reveals no recipes or member list."
+  },
+  {
+    "id": "UI-H03",
+    "name": "Shared kitchen",
+    "module": "Household",
+    "stage": "Later",
+    "surface": "Page",
+    "pattern": "Shared badge + private portion",
+    "requirements": "P01 R04",
+    "journeys": [
+      "UJ-29",
+      "UJ-30"
+    ],
+    "test": "A family member can view the shared recipe but cannot see who logged it or their weights."
+  },
+  {
+    "id": "UI-Y01",
+    "name": "Compare plans",
+    "module": "Billing",
+    "stage": "Later",
+    "surface": "Page",
+    "pattern": "Plan comparison + free choice",
+    "requirements": "P02 M02",
+    "journeys": [
+      "UJ-31"
+    ],
+    "test": "Declining leaves free logging available with all entries intact."
+  },
+  {
+    "id": "UI-Y02",
+    "name": "Checkout and confirmation",
+    "module": "Billing",
+    "stage": "Later",
+    "surface": "External",
+    "pattern": "Provider handoff + pending state",
+    "requirements": "P01",
+    "journeys": [
+      "UJ-31"
+    ],
+    "test": "Repeated callbacks produce one active entitlement. Cancel returns without activation."
+  },
+  {
+    "id": "UI-Y03",
+    "name": "Manage subscription",
+    "module": "Billing",
+    "stage": "Later",
+    "surface": "Page",
+    "pattern": "Renewal details + separate cancellation",
+    "requirements": "P02 M02",
+    "journeys": [
+      "UJ-31",
+      "UJ-32"
+    ],
+    "test": "Cancellation displays the confirmed end date and keeps private journal data available."
+  }
+]

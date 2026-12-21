@@ -1,0 +1,188 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Daily Plate • Meal journal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7ef;color:#193d36;font:15px system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:0 24px 40px}header,.row,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:23px 0;border-bottom:1px solid #dcded4}strong{font-size:21px;letter-spacing:-.8px}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #dedfd6;border-radius:12px;padding:11px;min-width:0}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{filter:brightness(.94)}.primary,.active{background:#174f42;color:white;border-color:#174f42}h1,h2,p{margin:0}h1{font:normal 44px Georgia;letter-spacing:-1.7px}h2{font-size:21px;letter-spacing:-.5px}small,.muted{color:#60736b;font-size:13px}nav{margin:30px 0 20px}#days{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}#days button{font-size:12px;padding:10px 0}#days b{display:block;font-size:20px;margin-top:3px}#days i{display:block;margin:5px auto 0;width:5px;height:5px;border-radius:50%}.used i{background:#f29553}.summary{background:#164e42;color:white;border-radius:24px;margin:18px 0 24px;display:grid;grid-template-columns:1fr 1fr;align-items:center;overflow:hidden}.energy{position:relative;padding:38px 26px;isolation:isolate}.energy svg{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:46%;z-index:-1}.energy b{font:52px Georgia;display:inline-block;margin:6px 0}.energy p{color:#cfdfd5}#macros{padding:20px 28px;display:grid;grid-template-columns:1fr 1fr;gap:20px;border-left:1px solid #ffffff35}#macros div{padding-left:13px;border-left:4px solid var(--c);color:#dce9de;font-size:13px}#macros b{display:block;font-size:21px;color:white;margin-top:3px}.box{background:white;border:1px solid #e2e5da;border-radius:18px;margin:12px 0;padding:18px 22px}.line{border-top:1px solid #eee;margin-top:12px;padding-top:12px}.line div{flex:1;overflow-wrap:anywhere}.line button,.plus{background:#f0f5ed;border:none;padding:8px 12px}.line b{font-size:14px}.plus{font-size:18px}.grow{flex:1}.heading{margin:25px 0 15px}dialog{width:min(460px,95vw);border:none;border-radius:20px;padding:23px;color:inherit}dialog::backdrop{background:#102c2888}label{display:grid;gap:6px;font-size:14px;margin:13px 0;flex:1;min-width:0}input,select{width:100%}#estimate{background:#edf5e8;padding:14px;border-radius:12px;margin:14px 0}footer{line-height:1.7}#remove{color:#a23f25}.mark{display:inline-grid;place-items:center;border-radius:50%;background:#ddedac;width:36px;height:36px;margin-right:8px}#weight{width:90px}#notice{background:#fff0d6;padding:12px;border-radius:12px;margin:10px 0;font-size:14px} [hidden]{display:none!important}
+@media(max-width:700px){main{padding:0 13px 35px}#days{grid-template-columns:repeat(5,1fr);gap:5px}#days button{padding:5px}#days b{font-size:16px}.summary{grid-template-columns:1fr}.energy{padding:22px}.energy svg{width:37%;max-height:152px;right:7px}#macros{border-top:1px solid #ffffff35;padding:16px;gap:13px}h1{font-size:34px}.box{padding:14px}.line{gap:8px}.line div{font-size:14px}.line button{padding:8px}nav{margin:18px 0}strong{font-size:18px}.row{gap:8px}}
+body{font-size:16px;background:#f6f8f5}main{max-width:1050px}header{padding:17px 0}strong{display:flex;align-items:center;letter-spacing:-1px}.mark{background:#155340}.link,#tabs button{border:none;background:none;color:#496058}#tabs .on{background:#deeddd;color:#184b39}#tabs{display:flex;gap:7px}nav{margin:26px 0 18px}h1{letter-spacing:-1px;margin-top:3px}nav small,.energy>p:first-child{font-weight:650;font-size:12px;letter-spacing:1.45px}#calendar{background:white;border-radius:21px;padding:7px;border:1px solid #dfe5de}#calendar>button{border:none;font-size:24px}#days{flex:1;grid-template-columns:repeat(7,1fr)}#days button{border:none;padding:8px 0;font-size:14px}#days b{margin:0;font-size:19px}.energy{padding:33px}.energy svg{width:41%;right:5%}.energy b{font-size:58px}.summary{margin:16px 0 22px;background:linear-gradient(110deg,#103e32,#1f6050)}#macros div{font-size:15px}#macros b{font-size:23px}#date{width:160px;margin-right:auto}#log{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:15px 0}.box{margin:14px 0;box-shadow:0 3px 9px #28483304}#log .box{margin:0}.mealicon{display:grid;place-items:center;width:36px;height:36px;border-radius:13px;font-size:23px;background:#ffedc4;color:#88500e}.i1,.i4{background:#eee7fa;color:#644f89}.i2{background:#ffe5d5;color:#a64a1f}.i3{background:#e3f4d5;color:#365c27}button:disabled{opacity:.5;cursor:default}footer{text-align:center;margin-top:40px}a,.link{color:#1c5542}.hint,.lesson p,#math{font-size:15px;line-height:1.55;color:#51685f;margin:12px 0}.lesson,#math{background:#e3f0df;padding:25px;border-radius:20px}.lesson p{max-width:660px}#math{padding:13px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:22px}.tiles h2{overflow-wrap:anywhere;margin-bottom:10px}textarea{font:inherit;padding:12px;border-radius:10px;border:1px solid #bbb}progress{accent-color:#d8f996;width:50%;height:8px}.bars{display:flex;align-items:end;gap:5px;margin:30px 0 10px}.bars button{flex:1;border:0;font-size:13px;padding:0}.bars i{display:block;margin:8px auto;max-width:54px;border-radius:9px 9px 2px 2px}#finish,#accept{margin:16px 0}#notice{background:#fff3da;font-size:14px}#notice button{padding:2px}.line{overflow-wrap:anywhere}small,.muted{font-size:14px}select{appearance:none;padding-right:32px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23194937' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
+@media(max-width:760px){header{flex-wrap:wrap;padding:11px 0}#tabs{order:3;width:100%;justify-content:space-around}#tabs button{padding:9px}#log{display:block}#log .box{margin:10px 0}nav{margin:18px 0 12px;flex-wrap:wrap}nav button{padding:10px 8px}#days{gap:1px}#calendar{gap:2px;padding:3px}#calendar>button{padding:5px}#days button{font-size:12px}#days b{font-size:16px}.energy{padding:21px}.energy b{font-size:44px}.energy svg{width:36%}.summary{grid-template-columns:1fr}#macros{gap:12px;padding:16px;grid-template-columns:repeat(4,1fr)}#macros div{font-size:12px;padding-left:5px;border-width:3px}#macros b{font-size:15px}#date{width:125px;font-size:13px;padding:7px 3px}#weight{width:59px;padding:7px 4px}.row{gap:6px}h2{font-size:19px}.bars{gap:1px}.bars button{font-size:11px}nav small{font-size:10px;letter-spacing:1px}#journal nav .row{gap:4px}.box{padding:13px}}
+</style>
+<main><p hidden id=warn>Storage unavailable. Export before leaving.</p><header><strong><span class=mark><svg width="26" height="26" viewBox="0 0 32 32"><path d="M2 15Q16 11 30 15Q28 29 16 29T2 15" fill="#dafa97"/><path d="M16 12Q3 11 6 2Q17 2 16 12M18 12Q17 2 28 3Q28 12 18 12" fill="white"/></svg></span>Daily Plate</strong><div id=tabs></div><button onclick="settings()">Settings</button></header>
+<section id=journal>
+<nav><div><small id=eyebrow>FOOD JOURNAL</small><h1 id=big>Today</h1></div><div class=row><button onclick="quick()">Quick log</button><button class=primary onclick="openForm(0)">＋ Add food</button></div></nav>
+<div class=row id=calendar><button aria-label="Previous week" onclick="jump(-7)">‹</button><div id=days></div><button aria-label="Next week" onclick="jump(7)">›</button></div>
+<section class=summary><div class=energy><p id=day></p><b id=total></b> kcal<p id=count></p>
+<svg viewBox="0 0 230 220" aria-hidden=true><g transform="rotate(-24 110 110)"><rect x="200" y="72" width="10" height="138" rx="5" fill="#ecb975"/><ellipse cx="205" cy="59" rx="16" ry="30" fill="#ffd298"/></g><circle cx="105" cy="115" r="93" fill="#103f34"/><circle cx="101" cy="106" r="91" fill="#feeed1"/><circle cx="101" cy="106" r="79" fill="#dfb879" stroke="#efd8ad" stroke-width="4"/><g id=art></g></svg></div><div id=macros></div></section>
+<div class=row><h2>Meals</h2><input type=date aria-label="Choose date" id=date onchange="if(this.value)go(this.value)"><div>Weight <input type=number min=1 max=500 step=.1 aria-label="Weight in kilograms" id=weight placeholder="—"> kg</div></div>
+<div id=notice hidden></div><div id=log></div><button class=primary id=finish onclick="data.done[d]=!data.done[d];save();render()"></button><div class=row><small id=status></small><button id=copy>Copy previous day</button></div>
+</section><section id=other hidden></section><footer class=muted>Daily Plate · Estimates only · Saved in this browser<br><a href="strategy.html">Product research</a> · <button class=link onclick="downloadCSV()">Export CSV</button></footer></main>
+<dialog id=panel></dialog><dialog id=modal><form id=form><div class=row><h2 id=title></h2><button type=button onclick="el('modal').close()" aria-label=Close>✕</button></div>
+<label>Meal<select id=meal></select></label><label>Search foods<input id=query placeholder="Try chicken, roti or oats" autocomplete=off></label><select aria-label=Food id=food></select><div id=basisNote class=hint></div>
+<div id=custom hidden><label>Food name<input maxlength=90 id=name></label><label>Label basis<select id=basis><option>100 g</option><option>100 ml</option><option>1 serving</option></select></label><div id=fields></div></div>
+<div class=row><label>Portion<input id=qty type=number required min=.0001 max=100000 step=any></label><label>Unit<select id=unit></select></label></div>
+<div id=estimate></div><div class=row><button id=remove type=button>Delete</button><button class="primary grow">Save food</button></div></form></dialog>
+<script>
+const el=id=>document.getElementById(id),names=['Breakfast','Mid-morning','Lunch','Snacks','Dinner','Extras'],nut=['Calories','Protein','Carbs','Fat','Fibre'],colors=['#f7ab82','#e9db82','#c4df87','#a2d6de'],key='dailyPlateJournal2'
+const foods=[
+['Yogabar dark chocolate oats',413,11.2,67.6,10.9,10],['Toned milk',58.2,3,4.8,3,0,'ml'],['Pomegranate seeds',83,1.7,18.7,1.2,4],['Boiled egg',78,6.3,.6,5.3,0,'egg'],['Plain curd',61,3.5,4.7,3.3,0],['Sweet corn, boiled kernels',96,3.4,21,1.5,2.4],['Chicken breast, raw boneless',120,22.5,0,2.6,0],['Chicken breast, cooked',165,31,0,3.6,0],['Chicken, bone-in raw (70% meat estimate)',83,15,0,2.2,0],['Mixed nuts, unsalted',607,20,21,54,7],['Dry fruit mix with raisins (estimate)',480,13,44,31,6],
+['Roti / chapati, plain (30 g atta)',102,4,22,.8,3,'roti'],['White rice, cooked',130,2.7,28,.3,.4],['Dal, plain cooked lentils',116,9,20,.4,8],['Rajma, boiled',127,8.7,23,.5,6],['Chana, boiled',164,9,27,2.6,7.6],['Paneer',265,18,1.2,21,0],['Tofu',100,11,3,5,1],['Idli, medium',58,2,12,.4,.7,'piece'],['Dosa, plain medium',165,4,29,4,1,'piece'],['Poha, prepared',140,3,23,4,2],['Egg white',17,3.6,.2,0,0,'white'],['Oats, plain dry',389,17,66,7,11],['Whole wheat bread',75,3,13,1,2,'slice'],['Milk, full cream 6%',90,3,5,6,0,'ml'],['Skim milk',34,3.4,5,.1,0,'ml'],['Oil / ghee',900,0,0,100,0],['Butter',717,1,.1,81,0],['Sugar',400,0,100,0,0],['Almonds',579,21,22,50,12.5],['Cashews',553,18,30,44,3],['Walnuts',654,15,14,65,7],['Pumpkin seeds',559,30,11,49,6],['Raisins',299,3,79,.5,4],['Banana',89,1,23,.3,2.6],['Apple',52,.3,14,.2,2.4],['Guava',68,2.6,14,1,5.4],['Papaya',43,.5,11,.3,1.7],['Watermelon',30,.6,8,.2,.4],['Orange',47,.9,12,.1,2.4],['Cucumber',15,.7,3.6,.1,.5],['Carrot',41,.9,10,.2,2.8],['Tomato',18,.9,4,.2,1.2],['Onion',40,1,9,.1,1.7],['Spinach',23,3,4,.4,2.2],['Potato, boiled',87,2,20,.1,1.8],['Peanut butter',588,25,20,50,6],['Black coffee',2,.2,0,0,0,'ml']]
+const oldKey='dailyPlateDec21v1',today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10),shift=(v,i)=>new Date(Date.parse(v)+86400000*i).toISOString().slice(0,10),fmt=(v,opt={day:'numeric',month:'short'})=>new Date(v+'T12:00:00Z').toLocaleDateString('en-IN',{...opt,timeZone:'UTC'})
+let data={days:{},weights:{},extra:[],recipes:[],goals:[],done:{}},d=today(),idx=-1,tab=0,failed=false
+try{
+let stored=localStorage.getItem(key),old=JSON.parse(localStorage.getItem(oldKey)||'null')
+if(stored)data=JSON.parse(stored)
+else if(old){
+old.days.forEach((a,i)=>{const k=shift('2026-12-21',i);data.days[k]=a;if(old.weights[i])data.weights[k]=old.weights[i]})
+data.extra=old.extra||[]
+}else{
+data.weights['2026-12-21']=80
+data.days['2026-12-21']=[[0,0,50],[0,1,250],[1,2,200],[2,3,3],[2,4,100],[2,5,100]].map(([m,i,q])=>({m,f:foods[i],q}))
+}
+}catch{failed=true}
+function save(){try{if(failed)throw Error();localStorage.setItem(key,JSON.stringify(data));el('status').textContent='Saved on this device'}catch{el('status').textContent='Could not save • export before leaving';el('warn').hidden=false}}
+const unit=f=>f[6]||'g',base=f=>['g','ml'].includes(unit(f))?100:1,calc=({f,q})=>f.slice(1,6).map(x=>x===null?null:x*q/base(f)),sum=a=>a.reduce((s,r)=>calc(r).map((x,i)=>s[i]+(x||0)),[0,0,0,0,0]),round=x=>Math.round(x*10)/10,esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;')
+function go(v){d=v;tab=0;render()}
+function jump(n){go(shift(d,n))}
+function render(){
+let a=data.days[d]??=[],s=sum(a),t=today()
+el('tabs').innerHTML=['Journal','My kitchen','Insights'].map((n,i)=>'<button class="'+(tab===i?'on':'')+'" onclick="tab='+i+';render()">'+n+'</button>').join('')
+el('journal').hidden=!!tab;el('other').hidden=!tab
+if(tab)return tab===1?kitchen():insights()
+el('big').textContent=d===t?'Today':fmt(d,{weekday:'long'})
+el('eyebrow').textContent=fmt(d,{day:'numeric',month:'long',year:'numeric'}).toUpperCase()
+let start=shift(d,-((new Date(d).getUTCDay()+6)%7))
+el('days').innerHTML=Array.from({length:7},(_,i)=>{let k=shift(start,i);return '<button title="'+fmt(k)+'" onclick="go(this.dataset.date)" data-date="'+k+'" class="'+(k===d?'active ':'')+(data.days[k]?.length?'used':'')+'">'+fmt(k,{weekday:'short'})+'<b>'+Number(k.slice(-2))+'</b><i></i></button>'}).join('')
+el('total').textContent=Math.round(s[0]).toLocaleString('en-IN')
+el('day').textContent='ENERGY LOGGED'
+el('count').textContent=a.length+' items'+(data.goals[0]?' · Goal '+data.goals[0]+' kcal':' logged')
+el('macros').innerHTML=colors.map((c,i)=>'<div style="--c:'+c+'">'+nut[i+1]+'<b>'+round(s[i+1])+' g'+(a.some(r=>r.f[i+2]===null)?' *':'')+'</b>'+(data.goals[i+1]?'<progress max="'+data.goals[i+1]+'" value="'+s[i+1]+'"></progress> / '+data.goals[i+1]+' g':'')+'</div>').join('')
+el('date').value=d;el('weight').value=data.weights[d]||''
+let msg=[]
+if(d==='2026-12-21'&&!data.reviewed)msg.push('Check the first day’s estimates for milk, pomegranate and corn. Snacks and dinner need portions before logging. <button class=link onclick="data.reviewed=true;save();render()">Dismiss</button>')
+if(a.some(r=>r.f.includes(null)))msg.push('* Partial totals exclude missing label values.')
+if(data.done[d])msg.push('Day complete · Included in averages')
+el('notice').hidden=!msg.length;el('notice').innerHTML=msg.join(' ')
+el('log').innerHTML=names.map((n,m)=>{let items=a.filter(r=>r.m===m);if(!items.length&&[1,5].includes(m))return '';return '<section class=box><div class=row><span class="mealicon i'+m+'">'+['☀','◷','◒','◈','☾','＋'][m]+'</span><b class=grow>'+n+'</b><small>'+Math.round(sum(items)[0])+' kcal</small><button class=plus aria-label="Add to '+n+'" onclick="openForm('+m+')">＋</button></div>'+items.map(r=>'<div class=line><div>'+esc(r.f[0])+'<br><small>'+r.q+' '+unit(r.f)+(r.f[7]?' · '+round(r.f[7]*r.q)+' g':'')+(r.f[2]===null?'':' · '+round(calc(r)[1])+' g protein')+'</small></div><b>'+Math.round(calc(r)[0])+' kcal</b><button onclick="openForm('+m+','+a.indexOf(r)+')">Edit</button></div>').join('')+'</section>'}).join('')
+el('copy').hidden=!data.days[shift(d,-1)]?.length
+el('finish').hidden=!a.length;el('finish').textContent=data.done[d]?'Reopen day':'Mark day complete'
+}
+el('meal').innerHTML=names.map(n=>'<option>'+n+'</option>').join('')
+el('fields').innerHTML=nut.map((n,i)=>'<label>'+n+(i?' (g, optional)':' (kcal)')+'<input type=number min=0 max=100000 step=any id=n'+i+'></label>').join('')
+const catalog=()=>foods.concat(data.extra,data.recipes.map(x=>recipeFood(x))),selected=()=>catalog()[+el('food').value]
+function options(f){
+let select=el('food'),q=el('query').value.toLowerCase().trim()
+select.innerHTML=''
+catalog().forEach((x,i)=>{if(x[0].toLowerCase().includes(q))select.add(new Option(x[0],i))})
+select.add(new Option('＋ Custom food from label',-1))
+if(f)select.value=catalog().findIndex(x=>JSON.stringify(x)===JSON.stringify(f))
+change()
+}
+function change(){
+let f=selected(),custom=!f
+el('basisNote').textContent=f?round(f[1])+' kcal per '+base(f)+' '+unit(f)+(f[7]?' · '+f[7]+' g per katori':''):'Enter nutrition from the pack.';el('custom').hidden=!custom
+el('custom').querySelectorAll('input,select').forEach(x=>x.disabled=!custom)
+el('name').required=el('n0').required=custom
+let u=f?unit(f):['g','ml','serving'][el('basis').selectedIndex]
+el('unit').innerHTML=''
+el('unit').add(new Option(u,1))
+if(u==='g'){el('unit').add(new Option('kg',1000));if(f===foods[26])el('unit').add(new Option('tsp (~5 g)',5))}
+if(u==='ml')el('unit').add(new Option('litres',1000))
+if(f?.[7])el('unit').add(new Option('g',1/f[7]))
+el('qty').value=['g','ml'].includes(u)?100:1
+preview()
+}
+function read(){
+let f=selected()||[el('name').value.trim(),...nut.map((_,i)=>el('n'+i).value===''?null:+el('n'+i).value),['g','ml','serving'][el('basis').selectedIndex]]
+return {f,m:el('meal').selectedIndex,q:Math.round(+el('qty').value*+el('unit').value*10000)/10000}
+}
+function preview(){let r=read(),s=calc(r);el('estimate').textContent=s[0]===null?'Enter the calories from your label':Math.round(s[0])+' kcal'+s.slice(1).map((x,i)=>x===null?'':' · '+round(x)+' g '+nut[i+1].toLowerCase()).join('')}
+function openForm(m,i=-1){
+idx=i;let r=data.days[d][i]
+el('form').reset();el('meal').selectedIndex=m;el('remove').hidden=!r;el('title').textContent=r?'Edit food':'Add food';options(r?.f)
+if(r){if(!selected()){let id=el('food');id.add(new Option(r.f[0],catalog().length));data.extra.push(r.f);id.value=catalog().length-1;change()}el('qty').value=r.q}
+preview();el('modal').showModal();if(!r)el('query').focus()
+}
+el('query').oninput=()=>options()
+el('food').onchange=el('basis').onchange=change
+el('form').oninput=preview
+el('form').onsubmit=e=>{e.preventDefault();let r=read();if(!r.f[0])return alert('Enter a food name.')
+if(!selected())data.extra.push(r.f)
+if(idx<0)data.days[d].push(r);else data.days[d][idx]=r
+el('modal').close();changed()}
+el('remove').onclick=()=>{if(confirm('Delete this food entry?')){data.days[d].splice(idx,1);el('modal').close();changed()}}
+el('weight').onchange=e=>{if(e.target.reportValidity()){data.weights[d]=+e.target.value||null;save()}}
+el('copy').onclick=()=>{if(confirm('Add all foods from yesterday to this day? Existing items will stay.')){data.days[d].push(...structuredClone(data.days[shift(d,-1)]));changed()}}
+function downloadCSV(){
+let rows=[['Date','Weight kg','Meal','Food','Portion','Unit','kcal','Protein g','Carbs g','Fat g','Fibre g']]
+Object.keys(data.days).sort().forEach(i=>{let a=data.days[i];if(!a.length&&!data.weights[i])return;let head=[i,data.weights[i]||''];a.forEach(r=>rows.push([...head,names[r.m],r.f[0],r.q,unit(r.f),...calc(r).map(x=>x===null?'':round(x))]));rows.push([...head,'Daily total','','','',...sum(a).map((x,j)=>a.some(r=>r.f[j+1]===null)?'':round(x))])})
+let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([rows.map(row=>row.map(x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));link.download='Daily-Plate.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)}
+let art=''
+for(let i=0;i<102;i++){let a=i*2.4,r=Math.sqrt(i)*7.35;art+='<ellipse transform="translate('+(101+r*Math.cos(a))+' '+(106+r*Math.sin(a))+') rotate('+i*73+')" rx="6" ry="3" fill="'+['#f5da99','#fae8bc','#c69555'][i%3]+'"/>'}
+for(let i=0;i<4;i++)art+='<g transform="translate('+(51+i*23)+' '+(93-34*Math.sin(i*.8))+')"><circle r="19" fill="#ffec95" stroke="#fff5c9" stroke-width="4"/><path d="M0 -10L2 -2L10 5L0 3L-9 6L-2 -2Z" fill="#c18d4c"/></g>'
+for(let i=0;i<32;i++){let x=127+Math.cos(i*2.4)*Math.sqrt(i)*6,y=126+Math.sin(i*2.4)*Math.sqrt(i)*6;art+='<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+['#d94c3e','#b72c32','#ef7250'][i%3]+'"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="2" fill="#ffae83"/>'}
+el('art').innerHTML=art+'<path d="M97 142Q50 149 51 118Q83 114 97 142M97 142Q91 178 63 166Q66 143 97 142" fill="#509756"/>'
+function changed(){data.done[d]=false;save();render()}
+function panel(title,html){el('panel').innerHTML='<div class=row><h2>'+title+'</h2><button aria-label="Close" onclick="el(\'panel\').close()">✕</button></div>'+html;el('panel').showModal()}
+const closePanel=()=>el('panel').close()
+function settings(){
+panel('Daily targets','<p class=hint>Optional personal targets. Leave blank to hide.</p><form id=targets>'+nut.map((n,i)=>'<label>'+n+(i?' (g)':' (kcal)')+'<input type=number min=1 max=99999 step=any value="'+(data.goals[i]||'')+'"></label>').join('')+'<button class=primary>Save targets</button></form><hr><p class=hint>Your journal stays on this browser. Export for a spreadsheet copy. Dates use Indian time.</p><button onclick="downloadCSV()">Export CSV</button> <button onclick="closePanel();go(today())">Go to today</button>')
+el('targets').onsubmit=e=>{e.preventDefault();data.goals=Array.from(e.target.querySelectorAll('input'),n=>+n.value);save();closePanel();render()}
+}
+const mealOptions=names.map(n=>'<option>'+n+'</option>').join('')
+const aliases={roti:11,rotis:11,chapati:11,chapatis:11,egg:3,eggs:3,'boiled eggs':3,curd:4,dahi:4,'sweet corn':5,corn:5,rice:12,dal:13,rajma:14,chana:15,idli:18,dosa:19,poha:20,oil:26,ghee:26,banana:34,apple:35,pomegranate:2,'toned milk':1,'chicken breast raw':6,'chicken breast cooked':7}
+function parseMeal(s){
+return s.toLowerCase().split(/[,;+\n]/).filter(x=>x.trim()).map(x=>{
+let match=x.trim().match(/^(\d*\.?\d+)\s*(?:(grams?|gms?|g|kg|ml|tsp|katoris?|servings?|pieces?)\b\s*)?(.+)$/)
+if(!match||!(+match[1]>0))return {error:x}
+let [,q,u,n]=match;n=n.trim()
+let f=catalog().find(f=>f[0].toLowerCase()===n)||foods[aliases[n]]
+if(!f)return {error:x}
+if(u?.startsWith('g'))u='g'
+if(u==='tsp'&&f===foods[26]){q*=5;u='g'}
+if(u==='kg'){q*=1000;u='g'}
+if(u==='g'&&f[7]){q/=f[7];u='katori'}
+if(u?.endsWith('s'))u=u.slice(0,-1)
+if((!u&&['g','ml'].includes(unit(f)))||(u&&u!==unit(f)))return {error:x}
+return {f,q:Math.round(q*10000)/10000}
+})
+}
+let pending=[]
+function quick(){
+panel('Quick log','<label>Meal<select id=qm>'+mealOptions+'</select></label><label>Separate foods with commas<textarea rows=3 id=qt placeholder="2 roti, 150 g dal, 100 g curd"></textarea></label><p class=hint>Use exact food or recipe names. Include g or ml for weighed foods. Dal and rice are plain and cooked. Eggs are boiled.</p><div id=review></div><button id=accept disabled class=primary>Log meal</button>')
+el('qm').selectedIndex=2
+el('qt').oninput=()=>{pending=parseMeal(el('qt').value);let ok=pending.length&&!pending.some(x=>x.error);el('review').innerHTML=pending.map(x=>'<div class=line>'+(x.error?'Check food or unit · '+esc(x.error):esc(x.f[0])+' · '+x.q+' '+unit(x.f)+' <b>'+Math.round(calc(x)[0])+' kcal</b>')+'</div>').join('');el('accept').disabled=!ok;el('accept').textContent=ok?'Log meal · '+Math.round(sum(pending)[0])+' kcal':'Log meal'}
+el('accept').onclick=()=>{data.days[d].push(...pending.map(x=>({...x,m:el('qm').selectedIndex})));closePanel();changed()};el('qt').focus()
+}
+function recipeFood(r){return [r.name,...sum(r.items).map((x,i)=>r.items.some(v=>v.f[i+1]===null)?null:x*r.bowl/r.yield),'katori',r.bowl]}
+function kitchen(){
+el('other').innerHTML='<nav><div><small>RECIPE BOOK</small><h1>My kitchen</h1></div><button class=primary onclick="builder()">＋ Recipe</button></nav><section class=lesson><h2>One pot, your katori</h2><p>Weigh the cooked dish without the pot. Then weigh one usual helping without the bowl. Save both measurements to log any fraction of a katori.</p><button onclick="builder(-2)">Try a dal recipe</button></section><div class=tiles>'+data.recipes.map((r,i)=>'<section class=box><h2>'+esc(r.name)+'</h2><p>'+Math.round(recipeFood(r)[1])+' kcal per '+r.bowl+' g katori</p><p class=hint>'+r.yield+' g cooked · '+round(r.yield/r.bowl)+' katoris · '+r.items.length+' ingredients</p><button class=primary onclick="logRecipe('+i+')">Log portion</button> <button onclick="builder('+i+')">Edit recipe</button></section>').join('')+'</div><h2>My foods</h2><p class=hint>Foods added from a label appear here and in food search.</p>'+data.extra.map((f,i)=>'<div class=line>'+esc(f[0])+' · '+round(f[1])+' kcal / '+base(f)+' '+unit(f)+'<button onclick="pickFood('+i+')">Log</button></div>').join('')+'<br><button onclick="pickFood(-1)">Add food from label</button>'
+}
+function pickFood(i){tab=0;render();openForm(0);el('food').value=i<0?-1:foods.length+i;change()}
+function logRecipe(i){tab=0;render();openForm(2);el('food').value=foods.length+data.extra.length+i;change()}
+let items=[],editing
+function builder(i=-1){
+editing=i
+let r=i===-2?{name:'Home dal',items:[{f:foods[13],q:450},{f:foods[26],q:10},{f:foods[43],q:70},{f:foods[42],q:80}],yield:600,bowl:150}:data.recipes[i]
+items=structuredClone(r?.items||[])
+panel('Recipe calculator','<form id=build><label>Recipe name<input id=rn maxlength=50 required placeholder="e.g. Sunday dal"></label><div id=ingredients></div><label>Ingredient<select id=ing>'+foods.concat(data.extra).map((f,i)=>'<option value="'+i+'">'+esc(f[0])+' ('+unit(f)+')</option>').join('')+'</select></label><div class=row><input type=number id=amount aria-label="Ingredient quantity" placeholder="Amount" min=.01 step=any><span id=iu>g</span><button type=button onclick="addIng()">＋ Include</button></div><p class=hint>Include oil and toppings. Weigh the finished batch and your usual filled katori, subtracting the container each time.</p><div class=row><label>Cooked batch (g)<input id=yieldG type=number min=1 step=any required></label><label>One katori (g)<input type=number min=1 step=any required id=bowlG></label></div><div id=math></div><button class=primary>Save recipe</button> '+(i>=0?'<button type=button onclick="removeRecipe()">Delete</button>':'')+'</form>')
+el('rn').value=r?.name||'';el('yieldG').value=r?.yield||'';el('bowlG').value=r?.bowl||''
+el('ing').onchange=()=>el('iu').textContent=unit(catalog()[+el('ing').value])
+el('yieldG').oninput=el('bowlG').oninput=math;ingredients()
+el('build').onsubmit=e=>{e.preventDefault();let r=draft()
+if(!r.name||!items.length||r.bowl>r.yield)return alert('Name your recipe, include an ingredient and check the batch weight.')
+if(el('amount').value)return alert('Include the pending ingredient or clear its amount.')
+if(catalog().some((f,j)=>j!==foods.length+data.extra.length+i&&f[0].toLowerCase()===r.name.toLowerCase()))return alert('Choose a different name.')
+if(i>=0)data.recipes[i]=r;else data.recipes.push(r)
+closePanel();save();render()}
+}
+function removeRecipe(){if(confirm('Remove this recipe? Logged portions will stay.')){data.recipes.splice(editing,1);closePanel();save();render()}}
+function draft(){return {name:el('rn').value.trim(),items,yield:+el('yieldG').value,bowl:+el('bowlG').value}}
+function addIng(){let q=+el('amount').value;if(!(q>0))return alert('Enter the ingredient amount.');items.push({f:catalog()[+el('ing').value],q});el('amount').value='';ingredients()}
+function ingredients(){el('ingredients').innerHTML=items.map((x,i)=>'<div class=line><div>'+esc(x.f[0])+'<br><small>'+x.q+' '+unit(x.f)+' · '+Math.round(calc(x)[0])+' kcal</small></div><button type=button aria-label="Remove ingredient" onclick="items.splice('+i+',1);ingredients()">✕</button></div>').join('');math()}
+function math(){let r=draft(),total=sum(items)[0];el('math').textContent=Math.round(total)+' kcal in pot'+(r.bowl>0&&r.yield>0?' × '+r.bowl+' / '+r.yield+' = '+round(recipeFood(r)[1])+' kcal per katori':'')}
+function insights(){
+let dates=Array.from({length:7},(_,i)=>shift(d,i-6)),complete=dates.filter(k=>data.done[k]&&data.days[k]?.length),values=dates.map(k=>sum(data.days[k]||[])[0]),max=Math.max(1,...values),weights=dates.filter(k=>data.weights[k])
+el('other').innerHTML='<nav><div><small>SEVEN DAYS ENDING '+fmt(d).toUpperCase()+'</small><h1>Insights</h1></div><button onclick="go(today())">Today’s journal</button></nav><section class=box><div class=row><button onclick="jumpInsight(-7)">Earlier</button><b>'+fmt(dates[0])+' – '+fmt(d)+'</b><button onclick="jumpInsight(7)">Later</button></div><div class=bars>'+dates.map((k,i)=>'<button data-date="'+k+'" onclick="go(this.dataset.date)">'+(values[i]?Math.round(values[i]):'–')+'<i style="height:'+Math.max(3,values[i]/max*135)+'px;background:'+(data.done[k]?'#195542':'#b3d5bf')+'"></i>'+fmt(k,{day:'numeric',month:'short'})+'</button>').join('')+'</div><p class=hint>Calories logged · Dark green means complete. Select a bar to review that day.</p></section><section class=box><h2>Daily averages</h2><p class=hint>'+complete.length+' complete days. Mark a day complete in the journal to include it. Days with missing values are excluded per nutrient.</p>'+nut.map((n,i)=>{let valid=complete.filter(k=>!data.days[k].some(x=>x.f[i+1]===null));return '<div class=line>'+n+'<b>'+(valid.length?round(valid.reduce((s,k)=>s+sum(data.days[k])[i],0)/valid.length)+(i?' g':' kcal')+' · '+valid.length+'d':'—')+'</b></div>'}).join('')+'</section><section class=box><h2>Weight log</h2>'+weights.map(k=>'<div class=line>'+fmt(k)+'<b>'+data.weights[k]+' kg</b></div>').join('')+(weights.length?'':'Add weight to your journal to see it here.')+'</section>'
+}
+function jumpInsight(n){d=shift(d,n);render()}
+
+save();render()
+</script></html>

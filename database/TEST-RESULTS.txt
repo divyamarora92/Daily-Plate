@@ -1,0 +1,36 @@
+PASS  sealed recipe immutable
+PASS  ingredient history protected
+PASS  batch total
+PASS  fractional bowl
+PASS  retry has one revision
+PASS  changed replay rejected
+PASS  stale revision rejected
+PASS  grams equal bowls
+PASS  bad second item rolls back
+PASS  original survived rollback
+PASS  yield plus private label
+PASS  unknown protein count
+PASS  no false zero average
+PASS  empty day excluded
+PASS  cannot close empty day
+PASS  no implicit revival
+PASS  undo reopens day
+PASS  direct writes blocked
+PASS  owner isolation
+PASS  view isolation
+PASS  foreign recipe denied
+PASS  foreign label denied
+PASS  completed days only
+PASS  denominator for missing fibre
+PASS  zero protein is known
+PASS  move reopens source and destination
+PASS  zero quantity rejected
+PASS  negative quantity rejected
+PASS  empty item list rejected
+PASS  anonymous blocked
+PASS  withdrawn source hidden
+PASS  unapproved publication rejected
+PASS  history after withdrawal
+PASS  closing account cannot write
+PASS  closing account is hidden
+PASS  cascade cleanup
