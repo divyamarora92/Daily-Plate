@@ -58,6 +58,48 @@ try {
     );
     await click("Next day");
     await verify(245);
+    await click("Previous day");
+    await click("Previous day");
+    await click("＋ Recipe");
+    await click("Try the sample dal recipe");
+    const bowl = page.getByLabel("One katori (g)");
+    await bowl.fill("601");
+    assert.ok(
+      await page
+        .getByRole("button", { name: "Save and review portion" })
+        .isDisabled(),
+    );
+    await bowl.fill("150");
+    assert.ok(
+      await page
+        .locator(".builder")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    );
+    await click("Save and review portion");
+    await page.getByLabel("Portion", { exact: true }).fill("1.5");
+    await click("Add to journal");
+    await verify(245);
+    await page.reload();
+    await click("Previous day");
+    await click("Previous day");
+    await click("Edit recipe");
+    await page.getByLabel("Edible grams").nth(1).fill("20");
+    await click("Save recipe only");
+    await verify(245);
+    await page.locator(".kitchen .food").click();
+    await page.getByText(/Recipe v2/).waitFor();
+    await click("Add to journal");
+    await verify(432);
+    await click("Delete");
+    await click("Remove");
+    await verify(432);
+    await page.locator(".meal .food").first().click();
+    await page.getByText(/Recipe v1/).waitFor();
+    await page.getByText("View recipe snapshot").click();
+    await page.getByText(/Oil .*10 g/).waitFor();
+    await click("Close");
+    await click("Next day");
+    await click("Next day");
     await page.evaluate(() => {
       Storage.prototype.setItem = () => {
         throw Error("storage full");

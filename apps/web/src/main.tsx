@@ -1,3 +1,5 @@
+import { Kitchen, useKitchen } from "./Kitchen";
+import { calculate } from "./recipes.ts";
 import { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -121,6 +123,8 @@ function Weekly({
 }
 function App() {
   const [init] = useState(load);
+  const kitchen = useKitchen();
+  const savedFoods = kitchen.recipes.map((r) => calculate(r)!.food);
   const raw = useRef(init?.raw);
   const [book, set] = useState<Book>(init?.book ?? {});
   const [date, select] = useState(today);
@@ -179,7 +183,13 @@ function App() {
         .sort()
         .reverse()
         .flatMap((d) => book[d].entries.slice().reverse())
-        .map((e) => [JSON.stringify(e.food), e.food]),
+        .map((e) =>
+          e.food.recipe
+            ? savedFoods.find((f) => f.recipe?.id === e.food.recipe?.id)
+            : e.food,
+        )
+        .filter((f): f is Food => !!f)
+        .map((f) => [JSON.stringify(f), f]),
     ).values(),
   ];
   const quick = recent.length ? recent.slice(0, 3) : foods.slice(0, 3);
@@ -213,7 +223,9 @@ function App() {
               download="daily-plate.json"
               href={
                 "data:application/json;charset=utf-8," +
-                encodeURIComponent(JSON.stringify(book))
+                encodeURIComponent(
+                  JSON.stringify({ journal: book, recipes: kitchen.recipes }),
+                )
               }
             >
               Export
@@ -275,6 +287,7 @@ function App() {
                 ))}
               </div>
             </section>
+            <Kitchen kitchen={kitchen} log={(food) => log("Lunch", food)} />
             <section className="card">
               <div className="row">
                 <h2>Meals</h2>
@@ -360,7 +373,7 @@ function App() {
       {edit && (
         <Editor
           {...edit}
-          choices={recent}
+          choices={[...savedFoods, ...recent]}
           error={error}
           close={() => {
             open(undefined);

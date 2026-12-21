@@ -94,6 +94,21 @@ export function Editor({
               <small>{food.note}</small>
             </div>
           </div>
+          {food.recipe && (
+            <details>
+              <summary>View recipe snapshot</summary>
+              {food.recipe.ingredients.map((row, i) => (
+                <small key={i}>
+                  {row.name} · {row.state} · {row.grams} g × {row.per100[0]}{" "}
+                  kcal / 100 g
+                </small>
+              ))}
+              <small>
+                Calories are summed before rounding. A missing ingredient value
+                leaves that nutrient unknown.
+              </small>
+            </details>
+          )}
           <label>
             Meal
             <select value={slot} onChange={(e) => select(e.target.value)}>

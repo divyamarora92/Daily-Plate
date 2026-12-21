@@ -1,4 +1,5 @@
 export type Food = {
+  recipe?: import("./recipes.ts").Recipe;
   name: string;
   unit: string;
   grams: number;

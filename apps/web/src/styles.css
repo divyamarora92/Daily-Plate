@@ -499,3 +499,40 @@ form section {
     gap: 4px;
   }
 }
+.kitchen .finish {
+  width: auto;
+  margin: 0;
+}
+.kitchen > .row {
+  margin-bottom: 12px;
+}
+.saved {
+  margin-top: 8px;
+}
+.saved .food {
+  justify-content: space-between;
+}
+.builder {
+  width: min(560px, 95%);
+}
+.builder fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px;
+  display: grid;
+  gap: 10px;
+}
+.builder legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: var(--primary);
+}
+.builder form {
+  grid-template-columns: minmax(0, 1fr);
+}
