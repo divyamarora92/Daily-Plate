@@ -6,34 +6,11 @@ import {
   readTracking,
   type Tracking,
 } from "./tracking.ts";
-export function useTracking() {
-  const [initial] = useState(() => {
-    try {
-      const raw = localStorage.getItem(trackingKey);
-      return { raw, data: readTracking(raw) };
-    } catch {
-      return null;
-    }
-  });
-  const saved = useRef(initial?.raw);
-  const [data, set] = useState(initial?.data ?? readTracking(null));
-  function write(next: Tracking) {
-    try {
-      if (!initial || saved.current !== localStorage.getItem(trackingKey))
-        return "Tracking data changed or is unavailable. Reload before editing.";
-      const raw = JSON.stringify(next);
-      readTracking(raw);
-      localStorage.setItem(trackingKey, raw);
-      saved.current = raw;
-      set(next);
-      return "";
-    } catch {
-      return "Check the values and available storage. Changes were not saved.";
-    }
-  }
-  return { data, write, blocked: !initial };
-}
-export type Profile = ReturnType<typeof useTracking>;
+export type Profile = {
+  data: Tracking;
+  blocked: boolean;
+  write: (tracking: Tracking) => string;
+};
 export function Targets({
   profile,
   date,

@@ -10,32 +10,6 @@ import {
   recipeKey,
 } from "./recipes.ts";
 
-export function useKitchen() {
-  const [initial] = useState(() => {
-    try {
-      const raw = localStorage.getItem(recipeKey);
-      return { raw, list: parseRecipes(raw) };
-    } catch {
-      return null;
-    }
-  });
-  const saved = useRef(initial?.raw);
-  const [recipes, set] = useState(initial?.list ?? []);
-  function save(next: Recipe[]) {
-    try {
-      if (!initial || localStorage.getItem(recipeKey) !== saved.current)
-        return "Recipes changed in another tab. Reload before editing.";
-      const data = JSON.stringify(next);
-      localStorage.setItem(recipeKey, data);
-      saved.current = data;
-      set(next);
-      return "";
-    } catch {
-      return "Could not save recipes. Check storage space and retry.";
-    }
-  }
-  return { recipes, save, blocked: !initial };
-}
 const blank = (): Ingredient => ({
   name: "",
   state: "Raw",
@@ -317,7 +291,11 @@ export function Kitchen({
   kitchen,
   log,
 }: {
-  kitchen: ReturnType<typeof useKitchen>;
+  kitchen: {
+    recipes: Recipe[];
+    blocked: boolean;
+    save: (r: Recipe[]) => string;
+  };
   log: (food: Food) => void;
 }) {
   const [draft, edit] = useState<Recipe>();

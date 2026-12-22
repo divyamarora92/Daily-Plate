@@ -1,8 +1,10 @@
+import { Vault } from "./Vault";
+import type { Snapshot } from "./snapshot.ts";
 import { Weight } from "./Weight";
-import { Targets, useTracking } from "./Tracking";
-import { Kitchen, useKitchen } from "./Kitchen";
+import { Targets } from "./Tracking";
+import { Kitchen } from "./Kitchen";
 import { calculate } from "./recipes.ts";
-import { useState, useRef } from "react";
+import { useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   foods,
@@ -26,15 +28,6 @@ import "../../../design/fonts.css";
 import "../../../design/tokens.css";
 import "./styles.css";
 
-const key = "dailyplate.web.v1";
-function load() {
-  try {
-    const raw = localStorage.getItem(key);
-    return { raw, book: read(raw) };
-  } catch {
-    return null;
-  }
-}
 function Summary({ entries }: { entries: Entry[] }) {
   const energy = total(entries).value;
   return (
@@ -123,20 +116,34 @@ function Weekly({
     </section>
   );
 }
-function App() {
-  const [init] = useState(load);
-  const kitchen = useKitchen();
-  const profile = useTracking();
-  const savedFoods = kitchen.recipes.map((r) => calculate(r)!.food);
-  const raw = useRef(init?.raw);
-  const [book, set] = useState<Book>(init?.book ?? {});
+function App({
+  data,
+  write,
+  controls,
+}: {
+  data: Snapshot;
+  write: (d: Snapshot) => string;
+  controls: ReactNode;
+}) {
+  const book = data.journal;
+  const kitchen = {
+    recipes: data.recipes,
+    blocked: false,
+    save: (recipes: Snapshot["recipes"]) => write({ ...data, recipes }),
+  };
+  const profile = {
+    data: data.tracking,
+    blocked: false,
+    write: (tracking: Snapshot["tracking"]) => write({ ...data, tracking }),
+  };
+  const savedFoods = data.recipes.map((r) => calculate(r)!.food);
   const [date, select] = useState(today);
   const [edit, open] = useState<{
     entry?: Entry;
     initial?: Food;
     meal: string;
   }>();
-  const [undo, remember] = useState<Book>();
+  const [undo, remember] = useState<{ before: Book; after: Book }>();
   const [error, warn] = useState("");
   const [dark, theme] = useState(() => {
     try {
@@ -145,29 +152,14 @@ function App() {
       return false;
     }
   });
-  if (!init)
-    return (
-      <main role="alert">
-        Unable to read the journal. Check browser storage access and reload.
-        Existing data has been left untouched.
-      </main>
-    );
   const day = book[date] ?? empty;
   function commit(next: Book, reverting = false) {
-    try {
-      if (localStorage.getItem(key) !== raw.current) {
-        warn("Journal changed in another tab. Reload before editing.");
-        return;
-      }
-      const data = JSON.stringify(next);
-      localStorage.setItem(key, data);
-      raw.current = data;
-    } catch {
-      warn("Could not save. Check device storage and retry.");
+    const msg = write({ ...data, journal: next });
+    if (msg) {
+      warn(msg);
       return;
     }
-    remember(reverting ? undefined : book);
-    set(next);
+    remember(reverting ? undefined : { before: book, after: next });
     warn("");
     open(undefined);
   }
@@ -222,21 +214,7 @@ function App() {
             >
               {dark ? "☀" : "☾"}
             </button>
-            <a
-              download="daily-plate.json"
-              href={
-                "data:application/json;charset=utf-8," +
-                encodeURIComponent(
-                  JSON.stringify({
-                    journal: book,
-                    recipes: kitchen.recipes,
-                    tracking: profile.data,
-                  }),
-                )
-              }
-            >
-              Export
-            </a>
+            {controls}
           </div>
         </div>
       </header>
@@ -362,7 +340,11 @@ function App() {
                           <small>
                             {number(e.amount, 3)} × {e.food.unit} ·{" "}
                             {number(e.amount * e.food.grams, 2)}{" "}
-                            {e.food.volume ? "ml" : "g"}
+                            {e.food.countOnly
+                              ? e.food.unit
+                              : e.food.volume
+                                ? "ml"
+                                : "g"}
                           </small>
                         </span>
                         <b>{number(e.amount * e.food.values[0]!, 0)} kcal ›</b>
@@ -397,8 +379,8 @@ function App() {
             <section className="card help">
               <h2>About your journal</h2>
               <p>
-                Meals stay in this browser. Export a copy before clearing site
-                data.
+                Guest meals stay in this browser. Export a copy before clearing
+                site data.
               </p>
               <p>
                 Quick picks use sample estimates. Check the portion or create a
@@ -408,10 +390,10 @@ function App() {
           </aside>
         </div>
       </main>
-      {undo && !edit && (
+      {undo && JSON.stringify(undo.after) === JSON.stringify(book) && !edit && (
         <div role="status" className="toast">
           Saved on this device{" "}
-          <button onClick={() => commit(undo, true)}>Undo</button>
+          <button onClick={() => commit(undo.before, true)}>Undo</button>
           <button aria-label="Dismiss" onClick={() => remember(undefined)}>
             ×
           </button>
@@ -444,4 +426,14 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <Vault>
+    {(data, write, controls) => (
+      <App data={data} write={write} controls={controls} />
+    )}
+  </Vault>,
+);
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker.register("/sw.js").catch(() => {
+    document.documentElement.dataset.offline = "unavailable";
+  });

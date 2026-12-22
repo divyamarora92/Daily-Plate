@@ -1,5 +1,6 @@
 export type Food = {
   volume?: boolean;
+  countOnly?: boolean;
   source?: string;
   url?: string;
   alias?: string;

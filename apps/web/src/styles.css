@@ -609,3 +609,52 @@ progress {
   background: var(--secondary);
   color: var(--secondary-foreground);
 }
+header button.account {
+  font: 700 14px var(--font-sans);
+  background: var(--secondary);
+  padding: 7px 10px;
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+header dialog .row button {
+  font-size: 22px;
+}
+header dialog button {
+  font: 700 14px var(--font-sans);
+  padding: 10px;
+}
+header dialog details,
+header dialog form,
+header dialog a,
+header dialog label,
+header dialog small {
+  display: block;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+header dialog input[type="radio"] {
+  width: 18px;
+  min-height: 18px;
+  margin: 0 6px;
+}
+header dialog fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+}
+@media (max-width: 520px) {
+  header button.account {
+    font-size: 12px;
+    max-width: 110px;
+  }
+  header h2 svg {
+    display: none;
+  }
+  header > .row {
+    height: auto;
+    min-height: 66px;
+    flex-wrap: wrap;
+  }
+  header > .row > .row {
+    flex-wrap: wrap;
+  }
+}

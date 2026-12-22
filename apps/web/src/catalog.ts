@@ -105,13 +105,14 @@ export function search(input: string, personal: Food[] = [], limit = 35) {
   }
   return out;
 }
-export const basis = (f: Food) => (f.volume ? "ml" : "g");
+export const basis = (f: Food) =>
+  f.countOnly ? f.unit : f.volume ? "ml" : "g";
 export const origin = (f: Food) =>
   f.source ??
   (f.recipe ? "My recipe" : f.icon < 0 ? "My label" : "Sample estimate");
 export const units = (f: Food) => [
   "serving",
-  ...(f.volume ? ["ml", "l"] : ["g", "kg"]),
+  ...(f.countOnly ? [] : f.volume ? ["ml", "l"] : ["g", "kg"]),
 ];
 export function scale(f: Food, unit: string) {
   if (!units(f).includes(unit)) return NaN;
