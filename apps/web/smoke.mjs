@@ -20,6 +20,13 @@ try {
         value + " kcal",
       );
     await verify(0);
+    await click("Set targets");
+    await page.getByLabel("Calories (kcal)").fill("2000");
+    await click("Save targets");
+    await page.getByText("2,000 kcal remaining").waitFor();
+    await click("Previous day");
+    assert.equal(await page.locator("progress").count(), 0);
+    await click("Next day");
     await click(/Log food/);
     await click("Quick log list");
     await page.locator("textarea").fill("2 roti, 150 g dal, curd");

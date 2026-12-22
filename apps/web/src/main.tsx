@@ -1,3 +1,4 @@
+import { Targets, useTracking } from "./Tracking";
 import { Kitchen, useKitchen } from "./Kitchen";
 import { calculate } from "./recipes.ts";
 import { useState, useRef } from "react";
@@ -124,6 +125,7 @@ function Weekly({
 function App() {
   const [init] = useState(load);
   const kitchen = useKitchen();
+  const profile = useTracking();
   const savedFoods = kitchen.recipes.map((r) => calculate(r)!.food);
   const raw = useRef(init?.raw);
   const [book, set] = useState<Book>(init?.book ?? {});
@@ -224,7 +226,11 @@ function App() {
               href={
                 "data:application/json;charset=utf-8," +
                 encodeURIComponent(
-                  JSON.stringify({ journal: book, recipes: kitchen.recipes }),
+                  JSON.stringify({
+                    journal: book,
+                    recipes: kitchen.recipes,
+                    tracking: profile.data,
+                  }),
                 )
               }
             >
@@ -379,6 +385,12 @@ function App() {
             </section>
           </div>
           <aside>
+            <Targets
+              key={date}
+              profile={profile}
+              date={date}
+              entries={day.entries}
+            />
             <Weekly book={book} date={date} go={go} />
             <section className="card help">
               <h2>About your journal</h2>
