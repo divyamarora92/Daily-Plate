@@ -1,6 +1,7 @@
 import { nutrients, number, type Food } from "./journal.ts";
 
 export type Ingredient = {
+  extra?: (number | null)[];
   name: string;
   state: string;
   grams: number;
@@ -63,6 +64,12 @@ export function calculate(r: Recipe) {
   const batch: (number | null)[] = nutrients.map(() => 0);
   for (const row of r.ingredients) {
     if (
+      (row.extra !== undefined &&
+        (!Array.isArray(row.extra) ||
+          row.extra.length !== 6 ||
+          row.extra.some(
+            (v) => v !== null && (!Number.isFinite(v) || v < 0),
+          ))) ||
       !row.name.trim() ||
       !row.state.trim() ||
       !positive(row.grams) ||
@@ -87,6 +94,15 @@ export function calculate(r: Recipe) {
     unit: "katori",
     grams: r.bowl,
     values,
+    extra: Array.from({ length: 6 }, (_, i) => {
+      let sum = 0;
+      for (const row of r.ingredients) {
+        const n = row.extra?.[i];
+        if (n == null) return null;
+        sum += (n * row.grams) / 100;
+      }
+      return sum * (r.bowl / r.cooked);
+    }),
     icon: -1,
     recipe: structuredClone(r),
     note:

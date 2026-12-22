@@ -658,3 +658,103 @@ header dialog fieldset {
     flex-wrap: wrap;
   }
 }
+.analysis select {
+  max-width: 48%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 16px;
+}
+.analysis .source {
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+}
+.source b {
+  flex: none;
+}
+.trends {
+  display: flex;
+  gap: 3px;
+  height: 100px;
+  align-items: stretch;
+  margin: 12px 0 4px;
+}
+.trends button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: end;
+  padding: 0;
+  background: var(--muted);
+  border-radius: 5px;
+}
+.trends span {
+  width: 100%;
+  border-radius: 5px;
+  background: var(--primary);
+}
+.trends .striped {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--primary) 0 3px,
+    var(--secondary) 3px 6px
+  );
+}
+.trends .partial {
+  background: var(--chart-2);
+}
+.insightNumbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+.insightNumbers div {
+  border-radius: 16px;
+  background: var(--muted);
+  padding: 14px;
+}
+.insightNumbers strong {
+  display: block;
+  font: 24px var(--font-display);
+  margin: 8px 0;
+}
+.analysis details {
+  margin-top: 12px;
+}
+@media (max-width: 500px) {
+  .analysis h2 {
+    font-size: 20px;
+  }
+  .analysis .row:first-child {
+    flex-wrap: wrap;
+  }
+  .analysis select {
+    max-width: 100%;
+  }
+  .insightNumbers strong {
+    font-size: 20px;
+  }
+}
+.zone {
+  font-size: 12px;
+  max-width: 165px;
+  color: inherit;
+  padding: 2px;
+  min-height: 30px;
+  background: var(--background);
+}
+@media (max-width: 550px) {
+  .title > div:first-child {
+    display: contents;
+  }
+  .title > div:first-child small {
+    display: block;
+    flex-basis: 100%;
+  }
+  .toast {
+    white-space: normal;
+    width: max-content;
+    max-width: 94%;
+  }
+}

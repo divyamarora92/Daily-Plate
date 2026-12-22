@@ -129,6 +129,10 @@ export function Vault({
       const c = current.current;
       if (!c?.base) return;
       const server = await api("state", { id: c.base.id });
+      if (!c.op && c.base.revision === server.revision) {
+        tell("Synced");
+        return;
+      }
       const stale = remote && remote.revision !== server.revision;
       if (stale) choose({});
       const merged = merge(

@@ -1,4 +1,4 @@
-# Phase 07 · Daily Plate web dashboard
+# Daily Plate web dashboard · Phases 07–13
 
 This first React and TypeScript implementation combines Overview with Kitchen shortcuts and journal editing. Vite builds a static client. The original journal and prototype remain separate. Clone the entire repository so that the shared design directory is present.
 
@@ -8,10 +8,10 @@ From apps/web with Node 24 and npm, run the following commands.
 
 ```sh
 npm ci
-npm run dev
+npm start
 ```
 
-Use the local URL printed by Vite. Use HTTPS or localhost for secure-context browser APIs.
+Open http://127.0.0.1:4190 for the full local app. Use npm run dev for guest-only development. Use HTTPS or localhost for secure-context browser APIs.
 
 ## Test and preview
 
@@ -25,7 +25,7 @@ In another terminal in apps/web run `npx playwright install chromium` and `npm r
 
 ## Data contract
 
-- Each browser origin starts empty. Dates follow India time. Use the same port to revisit data. Browser storage is device-local and clearing it removes entries.
+- Each browser origin starts empty. Dates default to India time. Changing the device preference selects today in the chosen zone and keeps saved dates unchanged. Use the same port to revisit data. Browser storage is device-local and clearing it removes entries.
 - The browser stores one versioned journal under dailyplate.web.v1. Each item records its own serving weight, source note and values per serving, with missing nutrients represented by null. Entries remain independent of future catalogue edits.
 - Save writes first, then updates the visible journal. A storage error keeps the form open. If another tab changed the journal, reload before editing. This check cannot resolve simultaneous writes.
 - The day total sums unrounded values. A partial macro shows its known subtotal and how many entries lack data. Weekly averages include only complete, non-empty days. Any meal mutation reopens its day.
@@ -68,3 +68,9 @@ Use **Node 24**. From apps/web run `npm ci` then `npm start`. Open **http://127.
 - Run `npm test` after a build and `node account-smoke.mjs` with Playwright Chromium installed. Both account tests use disposable in-memory databases. The latter also simulates a disconnected reload, pending write and reconnection.
 
 Before an external account rollout, complete a separate review of the hosting environment, HTTPS cookies, recovery, storage limits, multi-device revocation, retention, backup deletion and the intended PostgreSQL migrations. There is no hosted account service.
+
+## Phase 13 · Nutrition insights
+
+Choose calories, protein, carbs, fat, fibre, sodium, calcium, iron, potassium, vitamin C or total sugars. The daily breakdown shows contributors and identifies unknown foods. The 7, 14 and 30 day windows end on the selected date. Each nutrient average includes only completed days with all its values recorded. Empty and open days never count as zero. Target differences use the target effective on each eligible day. Compare the displayed sample sizes before interpreting a change.
+
+Source data reflects the record or label selected at the time of logging. Editing a recipe preserves the old record. A missing ingredient nutrient leaves the corresponding recipe nutrient unknown. Additional micronutrient fields are optional. These reports describe logged intake and do not recommend a diet.

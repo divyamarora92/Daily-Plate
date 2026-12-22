@@ -1,7 +1,14 @@
 import { defineConfig } from "vite";
 export default defineConfig({
   server: { fs: { allow: [".", "../../design"] } },
-  build: { outDir: "dist" },
+  build: {
+    outDir: "dist",
+    rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: "food-data", test: /usda\.json/ }] },
+      },
+    },
+  },
   plugins: [
     {
       name: "font-licences",

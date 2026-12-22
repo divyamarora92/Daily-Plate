@@ -1,3 +1,4 @@
+import { Insights } from "./Insights";
 import { Vault } from "./Vault";
 import type { Snapshot } from "./snapshot.ts";
 import { Weight } from "./Weight";
@@ -13,6 +14,8 @@ import {
   number,
   shift,
   today,
+  getZone,
+  dayIn,
   week,
   total,
   nutrients,
@@ -137,6 +140,7 @@ function App({
     write: (tracking: Snapshot["tracking"]) => write({ ...data, tracking }),
   };
   const savedFoods = data.recipes.map((r) => calculate(r)!.food);
+  const [zone, setZone] = useState(getZone);
   const [date, select] = useState(today);
   const [edit, open] = useState<{
     entry?: Entry;
@@ -221,7 +225,35 @@ function App({
       <main>
         <div className="row title">
           <div>
-            <small>FOOD JOURNAL · IST</small>
+            <small>
+              FOOD JOURNAL ·{" "}
+              <select
+                className="zone"
+                aria-label="Journal time zone"
+                value={zone}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  try {
+                    localStorage.setItem("plate.zone", next);
+                    setZone(next);
+                    select(dayIn(next));
+                    remember(undefined);
+                  } catch {
+                    warn("Time zone could not be saved.");
+                  }
+                }}
+              >
+                {[
+                  ...new Set([
+                    "Asia/Kolkata",
+                    "UTC",
+                    ...Intl.supportedValuesOf("timeZone"),
+                  ]),
+                ].map((z) => (
+                  <option key={z}>{z}</option>
+                ))}
+              </select>
+            </small>
             <h1>{date === today() ? "Today" : format(date)}</h1>
           </div>
           <div className="row picker">
@@ -295,26 +327,38 @@ function App({
                             onClick={() => {
                               const target = today(),
                                 dest = book[target] ?? empty;
-                              if (
-                                confirm(
-                                  "Copy " +
-                                    slot +
-                                    " to today, keeping original portions?",
-                                )
-                              )
+                              const newer = rows.map((e) =>
+                                savedFoods.find(
+                                  (f) =>
+                                    f.recipe?.id === e.food.recipe?.id &&
+                                    f.recipe!.version >
+                                      (e.food.recipe?.version ?? 0),
+                                ),
+                              );
+                              if (confirm("Copy " + slot + " to today?")) {
+                                const latest =
+                                  newer.some(Boolean) &&
+                                  confirm(
+                                    "New recipe versions are available. Use the latest nutrition for the same serving count? Cancel keeps the original.",
+                                  );
                                 commit({
                                   ...book,
                                   [target]: {
                                     complete: false,
                                     entries: [
                                       ...dest.entries,
-                                      ...rows.map((e) => ({
+                                      ...rows.map((e, i) => ({
                                         ...e,
+                                        food:
+                                          latest && newer[i]
+                                            ? newer[i]!
+                                            : e.food,
                                         id: crypto.randomUUID(),
                                       })),
                                     ],
                                   },
                                 });
+                              }
                             }}
                           >
                             ⧉
@@ -366,7 +410,14 @@ function App({
                 {day.complete ? "Reopen day" : "Mark day complete"}
               </button>
             </section>
+            <Insights
+              book={book}
+              date={date}
+              targets={profile.data.targets}
+              go={go}
+            />{" "}
           </div>
+
           <aside>
             <Targets
               key={date}
@@ -392,7 +443,12 @@ function App({
       </main>
       {undo && JSON.stringify(undo.after) === JSON.stringify(book) && !edit && (
         <div role="status" className="toast">
-          Saved on this device{" "}
+          {undo.before[date]?.complete &&
+          !day.complete &&
+          JSON.stringify(undo.before[date].entries) !==
+            JSON.stringify(day.entries)
+            ? "Meal changed · Day reopened"
+            : "Saved on this device"}{" "}
           <button onClick={() => commit(undo.before, true)}>Undo</button>
           <button aria-label="Dismiss" onClick={() => remember(undefined)}>
             ×

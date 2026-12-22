@@ -2,9 +2,31 @@
 
 Meal and portion tracking for everyday food, including Indian household measures. The pre-React baseline is preserved in commit 87bf2ea.
 
-## Phase 07 · React dashboard
+## Run the full app
 
-See [setup, testing and data behaviour](apps/web/README.md). Run `cd apps/web && npm ci && npm run dev` using Node 24. The dashboard starts empty, saves in this browser and supports JSON export.
+Use Node 24 from the repository root.
+
+```sh
+cd apps/web
+npm ci
+npm start
+```
+
+Open [Daily Plate](http://127.0.0.1:4190). Start as a guest, or open **Guest → Account & data** for local accounts. Data stays in the browser until you choose an account. Account sync uses SQLite on this computer. The server binds to loopback only. The hosted database and deployment are deferred.
+
+## Implemented phases
+
+| Phase | Features |
+| --- | --- |
+| 07 | React and TypeScript dashboard with editable meals |
+| 08 | Measured recipes and versioned snapshots |
+| 09 | Search across USDA foods, aliases, recipes and personal labels. Quick meal review and unit conversions |
+| 10 | Date-effective, optional calorie and macronutrient targets |
+| 11 | Weight history with 7, 30 and 90 day windows |
+| 12 | Local accounts, offline use, conflict handling, export and import |
+| 13 | Nutrient coverage, food contributions, completed-day averages and period comparisons |
+
+See the [implementation guide](apps/web/README.md) for source provenance, tests, limitations and data recovery. Use `npm run dev` for frontend work in guest mode.
 
 ## Run the original journal and design prototypes
 

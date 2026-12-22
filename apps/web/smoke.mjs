@@ -74,6 +74,11 @@ try {
     await click("Review portion");
     await click("Add to journal");
     await verify(168);
+    await page
+      .getByLabel("Nutrient", { exact: true })
+      .selectOption({ label: "Iron" });
+    await page.getByText("Food breakdown").click();
+    await page.locator(".source").filter({ hasText: "Unknown" }).waitFor();
     await click("Switch theme");
     assert.ok(
       await page.evaluate(

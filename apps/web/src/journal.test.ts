@@ -46,3 +46,9 @@ test("invalid storage fails closed", () => {
   for (const invalid of ["[", "[]", '{"bad":1}', "null"])
     assert.throws(() => read(invalid));
 });
+import { dayIn } from "./journal.ts";
+test("a selected timezone changes the date boundary", () => {
+  const t = new Date("2026-12-31T20:00:00Z");
+  assert.equal(dayIn("Asia/Kolkata", t), "2027-01-01");
+  assert.equal(dayIn("UTC", t), "2026-12-31");
+});

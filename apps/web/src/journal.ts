@@ -108,8 +108,24 @@ export const foods: Food[] = [
     icon: 9,
   },
 ];
-export const today = () =>
-  new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+export function getZone() {
+  try {
+    const z = localStorage.getItem("plate.zone") || "Asia/Kolkata";
+    new Intl.DateTimeFormat("en", { timeZone: z });
+    return z;
+  } catch {
+    return "Asia/Kolkata";
+  }
+}
+export function dayIn(zone: string, instant = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant);
+}
+export const today = () => dayIn(getZone());
 export const shift = (day: string, n: number) =>
   new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 export const format = (

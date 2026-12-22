@@ -1,6 +1,13 @@
 import { useRef, useEffect, useState } from "react";
 import { nutrients, number, slots, type Food, type Entry } from "./journal.ts";
-import { search as find, origin, scale, basis, units } from "./catalog.ts";
+import {
+  extras,
+  search as find,
+  origin,
+  scale,
+  basis,
+  units,
+} from "./catalog.ts";
 import { Quick } from "./Quick";
 import { art } from "./art.ts";
 
@@ -212,7 +219,15 @@ export function Editor({
                     .join(" · ")}
                 </small>
                 <small>
-                  {food.values[0]} kcal per {food.grams} {basis(food)}
+                  {food.extra?.map((x, i) =>
+                    x === null ? null : (
+                      <span key={i}>
+                        {extras[i]} {number(x * amount, 2)} ·{" "}
+                      </span>
+                    ),
+                  )}
+                  {number(food.values[0]!, 2)} kcal per {food.grams}{" "}
+                  {basis(food)}
                 </small>
               </>
             ) : (
@@ -252,6 +267,9 @@ export function Editor({
                 unit:
                   String(data.get("serving") || "serving").trim() || "serving",
                 volume,
+                extra: extras.map((n) =>
+                  data.get(n) === "" ? null : Number(data.get(n)),
+                ),
                 grams: Number(data.get("grams")),
                 values: nutrients.map((n) =>
                   data.get(n) === "" ? null : Number(data.get(n)),
@@ -308,6 +326,17 @@ export function Editor({
               </label>
             ))}
           </div>
+          <details>
+            <summary>Additional nutrients per serving</summary>
+            <div className="pair">
+              {extras.map((n) => (
+                <label key={n}>
+                  {n}
+                  <input type="number" name={n} min="0" step="any" />
+                </label>
+              ))}
+            </div>
+          </details>
           <button className="primary">Review portion</button>
           <button type="button" onClick={() => create(false)}>
             Back to search

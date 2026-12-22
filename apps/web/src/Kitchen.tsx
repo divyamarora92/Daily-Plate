@@ -1,4 +1,4 @@
-import { search } from "./catalog.ts";
+import { extras, search } from "./catalog.ts";
 import { useState, useRef, useEffect } from "react";
 import { type Food, number, nutrients } from "./journal.ts";
 import {
@@ -102,6 +102,9 @@ function Builder({
                 if (f)
                   update(i, {
                     name: f.name.slice(0, 70),
+                    extra: f.extra?.map((v) =>
+                      v === null ? null : (v * 100) / f.grams,
+                    ),
                     state: /raw/i.test(f.name)
                       ? "Raw"
                       : /cooked|boiled|roasted/i.test(f.name)
@@ -194,6 +197,33 @@ function Builder({
                               : e.target.value === ""
                                 ? null
                                 : Number(e.target.value),
+                          ),
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            </details>
+            <details>
+              <summary>Additional nutrients per 100 g</summary>
+              <div className="pair">
+                {extras.map((n, j) => (
+                  <label key={n}>
+                    {n}
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      value={row.extra?.[j] ?? ""}
+                      onChange={(e) =>
+                        update(i, {
+                          extra: extras.map((_, k) =>
+                            k === j
+                              ? e.target.value === ""
+                                ? null
+                                : Number(e.target.value)
+                              : (row.extra?.[k] ?? null),
                           ),
                         })
                       }
