@@ -20,6 +20,18 @@ try {
         value + " kcal",
       );
     await verify(0);
+    await click(/Log food/);
+    await click("Quick log list");
+    await page.locator("textarea").fill("2 roti, 150 g dal, curd");
+    await click("Review list");
+    assert.ok(
+      await page.getByRole("button", { name: "Save meal" }).isDisabled(),
+    );
+    await click("Remove item 3");
+    await click("Save meal");
+    await verify(378);
+    await click("Undo");
+    await verify(0);
     await click(/^Home dal/);
     await page.getByLabel("Portion", { exact: true }).fill("1.5");
     await page.getByText("225 g · 245 kcal").waitFor();

@@ -1,4 +1,9 @@
 export type Food = {
+  volume?: boolean;
+  source?: string;
+  url?: string;
+  alias?: string;
+  extra?: (number | null)[];
   recipe?: import("./recipes.ts").Recipe;
   name: string;
   unit: string;

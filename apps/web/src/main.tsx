@@ -303,6 +303,38 @@ function App() {
                         {rows.length > 0 && (
                           <small>{number(total(rows).value, 0)} kcal</small>
                         )}
+                        {rows.length > 0 && (
+                          <button
+                            aria-label={"Copy " + slot + " to today"}
+                            title="Copy to today"
+                            onClick={() => {
+                              const target = today(),
+                                dest = book[target] ?? empty;
+                              if (
+                                confirm(
+                                  "Copy " +
+                                    slot +
+                                    " to today, keeping original portions?",
+                                )
+                              )
+                                commit({
+                                  ...book,
+                                  [target]: {
+                                    complete: false,
+                                    entries: [
+                                      ...dest.entries,
+                                      ...rows.map((e) => ({
+                                        ...e,
+                                        id: crypto.randomUUID(),
+                                      })),
+                                    ],
+                                  },
+                                });
+                            }}
+                          >
+                            ⧉
+                          </button>
+                        )}
                         <button
                           aria-label={"Add to " + slot}
                           onClick={() => log(slot)}
@@ -322,7 +354,8 @@ function App() {
                           {e.food.name}
                           <small>
                             {number(e.amount, 3)} × {e.food.unit} ·{" "}
-                            {number(e.amount * e.food.grams, 2)} g
+                            {number(e.amount * e.food.grams, 2)}{" "}
+                            {e.food.volume ? "ml" : "g"}
                           </small>
                         </span>
                         <b>{number(e.amount * e.food.values[0]!, 0)} kcal ›</b>
@@ -372,6 +405,13 @@ function App() {
       )}
       {edit && (
         <Editor
+          date={date}
+          batch={(items) =>
+            commit({
+              ...book,
+              [date]: { entries: [...day.entries, ...items], complete: false },
+            })
+          }
           {...edit}
           choices={[...savedFoods, ...recent]}
           error={error}

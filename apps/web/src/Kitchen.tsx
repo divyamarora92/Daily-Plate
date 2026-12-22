@@ -1,3 +1,4 @@
+import { search } from "./catalog.ts";
 import { useState, useRef, useEffect } from "react";
 import { type Food, number, nutrients } from "./journal.ts";
 import {
@@ -117,6 +118,38 @@ function Builder({
         {r.ingredients.map((row, i) => (
           <fieldset key={i}>
             <legend>Ingredient {i + 1}</legend>
+            <select
+              aria-label={"Fill ingredient " + (i + 1) + " from search"}
+              value=""
+              onChange={(e) => {
+                const f = search(row.name, [], 24).filter((f) => f.source)[
+                  Number(e.target.value)
+                ];
+                if (f)
+                  update(i, {
+                    name: f.name.slice(0, 70),
+                    state: /raw/i.test(f.name)
+                      ? "Raw"
+                      : /cooked|boiled|roasted/i.test(f.name)
+                        ? "Cooked"
+                        : "As sold",
+                    per100: f.values.map((v) =>
+                      v === null ? null : (v * 100) / f.grams,
+                    ),
+                  });
+              }}
+            >
+              <option disabled value="">
+                Type a name below, then choose a match
+              </option>
+              {search(row.name, [], 24)
+                .filter((f) => f.source)
+                .map((f, k) => (
+                  <option key={k} value={k}>
+                    {f.name} · {f.source}
+                  </option>
+                ))}
+            </select>
             <label>
               Ingredient name
               <input

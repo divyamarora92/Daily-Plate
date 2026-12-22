@@ -1,12 +1,7 @@
 import { useRef, useEffect, useState } from "react";
-import {
-  foods,
-  nutrients,
-  number,
-  slots,
-  type Food,
-  type Entry,
-} from "./journal.ts";
+import { nutrients, number, slots, type Food, type Entry } from "./journal.ts";
+import { search as find, origin, scale, basis, units } from "./catalog.ts";
+import { Quick } from "./Quick";
 import { art } from "./art.ts";
 
 export function Dish({ food }: { food: Food }) {
@@ -20,6 +15,8 @@ export function Dish({ food }: { food: Food }) {
   );
 }
 type Props = {
+  date: string;
+  batch: (items: Entry[]) => void;
   entry?: Entry;
   initial?: Food;
   meal: string;
@@ -30,6 +27,8 @@ type Props = {
 };
 export function Editor({
   entry,
+  date,
+  batch,
   initial,
   meal,
   choices,
@@ -45,19 +44,21 @@ export function Editor({
   const [query, search] = useState("");
   const [slot, select] = useState(entry?.slot ?? meal);
   const [raw, input] = useState(String(entry?.amount ?? 1));
-  const [grams, toggle] = useState(false);
+  const [unit, toggle] = useState("serving"),
+    [quick, fast] = useState(false),
+    [volume, liquid] = useState(false),
+    [bone, adjust] = useState("");
   const [custom, create] = useState(false);
-  const amount = Number(raw) / (grams && food ? food.grams : 1);
+  const amount = food
+    ? Number(raw) * scale(food, unit) * (bone === "" ? 1 : Number(bone) / 100)
+    : 0;
   const valid =
     food &&
     amount > 0 &&
+    Number(bone) <= 100 &&
     Number.isFinite(amount * food.grams) &&
     food.values.every((v) => v === null || Number.isFinite(amount * v));
-  const options = [
-    ...new Map(
-      [...choices, ...foods].map((f) => [JSON.stringify(f), f]),
-    ).values(),
-  ].filter((f) => f.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const options = find(query, choices);
   return (
     <dialog ref={ref} onCancel={close} aria-labelledby="editor">
       <div className="row">
@@ -74,7 +75,15 @@ export function Editor({
           ×
         </button>
       </div>
-      {food ? (
+      <small>Journal date · {date}</small>
+      {quick ? (
+        <Quick
+          choices={choices}
+          meal={meal}
+          save={batch}
+          back={() => fast(false)}
+        />
+      ) : food ? (
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -91,7 +100,14 @@ export function Editor({
             <Dish food={food} />
             <div>
               <b>{food.name}</b>
-              <small>{food.note}</small>
+              <small>
+                {origin(food)} · {food.note}
+                {food.url && (
+                  <a href={food.url} target="_blank" rel="noreferrer">
+                    Check source ↗
+                  </a>
+                )}
+              </small>
             </div>
           </div>
           {food.recipe && (
@@ -133,31 +149,55 @@ export function Editor({
             <label>
               Unit
               <select
-                value={grams ? "g" : "serving"}
+                value={unit}
                 onChange={(e) => {
-                  const g = e.target.value === "g";
-                  toggle(g);
+                  const u = e.target.value;
                   input(
                     valid
                       ? String(
                           Number(
-                            (amount * (g ? food.grams : 1)).toPrecision(12),
+                            (
+                              (Number(raw) * scale(food, unit)) /
+                              scale(food, u)
+                            ).toPrecision(12),
                           ),
                         )
                       : "",
                   );
+                  toggle(u);
                 }}
               >
-                <option value="serving">{food.unit}</option>
-                <option value="g">grams</option>
+                {units(food).map((u) => (
+                  <option key={u} value={u}>
+                    {u === "serving" ? food.unit : u}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
+          {/chicken/i.test(food.name) && !food.volume && (
+            <label>
+              Bone-in edible yield (%)
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="any"
+                placeholder="Blank for edible weight"
+                value={bone}
+                onChange={(e) => adjust(e.target.value)}
+              />
+              <small>
+                For total weight, enter your measured edible percentage. Saved
+                portions use edible weight.
+              </small>
+            </label>
+          )}
           <section aria-live="polite">
             {valid ? (
               <>
                 <b>
-                  {number(amount * food.grams, 2)} g ·{" "}
+                  {number(amount * food.grams, 2)} {basis(food)} ·{" "}
                   {number(amount * food.values[0]!, 0)} kcal
                 </b>
                 <small>
@@ -172,7 +212,7 @@ export function Editor({
                     .join(" · ")}
                 </small>
                 <small>
-                  {food.values[0]} kcal per {food.grams} g
+                  {food.values[0]} kcal per {food.grams} {basis(food)}
                 </small>
               </>
             ) : (
@@ -191,7 +231,8 @@ export function Editor({
               type="button"
               onClick={() => {
                 setFood(undefined);
-                toggle(false);
+                toggle("serving");
+                adjust("");
                 input("1");
               }}
             >
@@ -208,7 +249,9 @@ export function Editor({
             if (name)
               setFood({
                 name,
-                unit: "serving",
+                unit:
+                  String(data.get("serving") || "serving").trim() || "serving",
+                volume,
                 grams: Number(data.get("grams")),
                 values: nutrients.map((n) =>
                   data.get(n) === "" ? null : Number(data.get(n)),
@@ -232,10 +275,26 @@ export function Editor({
             Use the same serving for every field. Leave unknown macros blank.
           </small>
           <div className="pair">
+            <label>
+              Serving name
+              <input name="serving" placeholder="e.g. scoop" maxLength={28} />
+            </label>
+            <label>
+              Basis
+              <select
+                value={volume ? "ml" : "g"}
+                onChange={(e) => liquid(e.target.value === "ml")}
+              >
+                <option value="g">Weight (g)</option>
+                <option value="ml">Volume (ml)</option>
+              </select>
+            </label>
             {["grams", ...nutrients].map((n, i) => (
               <label key={n}>
                 {i === 0
-                  ? "Serving (g)"
+                  ? volume
+                    ? "Serving (ml)"
+                    : "Serving (g)"
                   : i === 1
                     ? "Energy (kcal)"
                     : n + " (g)"}
@@ -267,13 +326,20 @@ export function Editor({
           <button className="link" onClick={() => create(true)}>
             ＋ Create custom food
           </button>
+          <button onClick={() => fast(true)}>Quick log list</button>
+          {!options.length && (
+            <small>
+              No match. Try a different spelling or create your own label.
+            </small>
+          )}
           {options.map((f, i) => (
             <button className="food" key={i} onClick={() => setFood(f)}>
               <Dish food={f} />
               <span>
                 {f.name}
                 <small>
-                  {f.grams} g · {number(f.values[0]!, 0)} kcal
+                  {origin(f)} · {f.grams} {basis(f)} · {number(f.values[0]!, 0)}{" "}
+                  kcal
                 </small>
               </span>
             </button>

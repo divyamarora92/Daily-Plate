@@ -536,3 +536,32 @@ summary {
 .builder form {
   grid-template-columns: minmax(0, 1fr);
 }
+.batch,
+.batch fieldset {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.batch fieldset {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin: 0;
+}
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--input);
+  background: var(--card);
+  color: inherit;
+  border-radius: 10px;
+}
+dialog small a {
+  display: inline-block;
+  font-size: 13px;
+  padding: 6px 0;
+  min-height: 0;
+  border: 0;
+  text-decoration: underline;
+}
