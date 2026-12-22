@@ -49,3 +49,9 @@ Recipe definitions live in dailyplate.recipes.v1. Saving a recipe alone never lo
 The offline catalogue includes 3,706 records from [USDA Agricultural Research Service, FoodData Central](https://fdc.nal.usda.gov/), SR Legacy April 2018, CC0. Run `python3 scripts/usda.py PATH_TO_ZIP` with the [pinned archive](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). The generator checks its digest, selects relevant categories, excludes duplicate descriptions and validates energy and non-negative amounts. Rows carry FDC ID, original description and nutrient IDs in script order. The Amul paneer entry uses only the manufacturer's stated figures linked in the editor. Other original examples remain sample estimates. Automated data checks on 22 December 2026 do not constitute dietitian review. Confirm the actual package, preparation and edible weight.
 
 Quick log parses comma or newline separated rows locally. Review the proposed match, unit and amount before saving together. For a packaged liquid, enter the label's volume and its corresponding nutrients. The internal legacy field grams holds the basis quantity in ml only when volume is true. No automatic mass to volume substitution occurs.
+
+## Phases 10 and 11 · Personal tracking
+
+Optional energy, protein, carbohydrate, fat and fibre goals take effect on the selected date. A subsequent goal supersedes the earlier one from its own date onward. Clear a field to stop tracking that target. A partial nutrient shows its known amount without a progress bar. No personal target or weight is prefilled.
+
+Weigh-ins are stored separately from meal completion in dailyplate.tracking.v1. The graph uses calendar spacing over 7, 30 or 90 days ending on the selected date. Change means last minus first, with no interpolation for the average. JSON export includes both tracking series.

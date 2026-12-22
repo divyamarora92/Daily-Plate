@@ -14,3 +14,18 @@ test("invalid tracking data is rejected", () => {
   for (const weights of [{ "2026-02-29": 62 }, { "2026-12-01": 0 }])
     assert.throws(() => readTracking(JSON.stringify({ weights, targets: {} })));
 });
+import { history } from "./tracking.ts";
+test("weight trends use recorded dates only and exclude future readings", () => {
+  const { points, delta, average } = history(
+    { "2026-01-01": 91, "2026-01-02": 80, "2026-01-08": 78, "2026-01-09": 77 },
+    "2026-01-08",
+    7,
+  );
+  assert.deepEqual(
+    points.map((p) => p.x),
+    [0, 6],
+  );
+  assert.equal(average, 79);
+  assert.equal(delta, -2);
+  assert.equal(history({}, "2026-01-09").average, null);
+});

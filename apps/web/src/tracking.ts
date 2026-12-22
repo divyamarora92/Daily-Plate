@@ -44,3 +44,23 @@ export function effective(targets: Tracking["targets"], date: string) {
     goals: since ? targets[since] : ([null, null, null, null, null] as Goals),
   };
 }
+export function history(
+  weights: Tracking["weights"],
+  date: string,
+  length = 30,
+) {
+  const first = Date.parse(date) - (length - 1) * 86400000;
+  const points = Object.keys(weights)
+    .filter((d) => d <= date && Date.parse(d) >= first)
+    .sort()
+    .map((d) => ({
+      date: d,
+      kg: weights[d],
+      x: (Date.parse(d) - first) / 86400000,
+    }));
+  const delta = points.length > 1 ? points.at(-1)!.kg - points[0].kg : null;
+  const average = points.length
+    ? points.reduce((s, p) => s + p.kg, 0) / points.length
+    : null;
+  return { points, delta, average };
+}

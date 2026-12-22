@@ -594,3 +594,18 @@ progress {
   display: block;
   margin: 6px 0;
 }
+.ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 12px 0;
+}
+.ranges button {
+  flex: 1;
+  font-size: 13px;
+  padding: 7px;
+}
+.ranges [aria-pressed="true"] {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}

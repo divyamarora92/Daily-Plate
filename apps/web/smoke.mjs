@@ -46,6 +46,11 @@ try {
     await page.reload();
     await verify(245);
     await click("Mark day complete");
+    await click("Log weight");
+    await page.getByLabel("Weight (kg)").fill("72.5");
+    await click("Save weight");
+    await page.reload();
+    await page.getByText("Average 72.5 kg", { exact: false }).waitFor();
     await page.getByText("245 kcal / day").waitFor();
     await click(/Home dal.*1.5/);
     await page.getByRole("combobox", { name: "Unit" }).selectOption("g");

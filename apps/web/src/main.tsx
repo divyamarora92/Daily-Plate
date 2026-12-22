@@ -1,3 +1,4 @@
+import { Weight } from "./Weight";
 import { Targets, useTracking } from "./Tracking";
 import { Kitchen, useKitchen } from "./Kitchen";
 import { calculate } from "./recipes.ts";
@@ -392,6 +393,7 @@ function App() {
               entries={day.entries}
             />
             <Weekly book={book} date={date} go={go} />
+            <Weight key={"wt" + date} profile={profile} date={date} go={go} />
             <section className="card help">
               <h2>About your journal</h2>
               <p>
